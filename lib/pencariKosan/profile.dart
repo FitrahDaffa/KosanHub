@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'pencari_navigation_bar.dart'; 
+
+import 'pencari_navigation_bar.dart';
 
 class ProfilPencariKosan extends StatefulWidget {
   const ProfilPencariKosan({super.key});
@@ -83,12 +84,12 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
       ),
     );
   }
-// Navigation bar
+
+  // Navigation bar
   @override
   Widget build(BuildContext context) {
-  
     return PencariScaffold(
-      selectedIndex: 4, 
+      selectedIndex: 4,
       backgroundColor: background,
       body: SingleChildScrollView(
         child: Stack(
@@ -145,7 +146,7 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blue.withOpacity(0.08),
+                          color: Colors.blue.withValues(alpha: 0.08),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -204,9 +205,9 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
                             ),
                           ],
                         ),
-                      
+
                         const SizedBox(height: 20),
-                      // Kotak Statistik 
+                        // Kotak Statistik
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           decoration: BoxDecoration(

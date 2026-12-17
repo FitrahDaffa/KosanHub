@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 
 class KosCard extends StatelessWidget {
   final DataKos kos;
   final VoidCallback? onViewTenants;
 
-  const KosCard({required this.kos, required this.onViewTenants});
+  const KosCard({super.key, required this.kos, required this.onViewTenants});
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +69,10 @@ class KosCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    _TenantAvatarStack(count: jumlahPenghuniKos(kos.id)),
+                    FutureBuilder<List<DataPenghuni>>(
+                      future: PenghuniDatabase.instance.getPenghuni(idKos: kos.id),
+                      builder: (context, snapshot) => _TenantAvatarStack(count: snapshot.data?.length ?? 0),
+                    ),
                     const Spacer(),
                     TextButton(
                       onPressed: onViewTenants,
@@ -162,9 +166,12 @@ class _KosInformation extends StatelessWidget {
               icon: Icons.calendar_month,
               text: '${kos.jumlahKamar} Kamar',
             ),
-            _InfoMetric(
-              icon: Icons.groups_rounded,
-              text: '${jumlahPenghuniKos(kos.id)} Penghuni',
+            FutureBuilder<List<DataPenghuni>>(
+              future: PenghuniDatabase.instance.getPenghuni(idKos: kos.id),
+              builder: (context, snapshot) => _InfoMetric(
+                icon: Icons.groups_rounded,
+                text: '${snapshot.data?.length ?? 0} Penghuni',
+              ),
             ),
           ],
         ),
@@ -279,7 +286,7 @@ class _TenantAvatarStack extends StatelessWidget {
 }
 
 class GroupChatCard extends StatelessWidget {
-  const GroupChatCard();
+  const GroupChatCard({super.key});
 
   @override
   Widget build(BuildContext context) => Card(

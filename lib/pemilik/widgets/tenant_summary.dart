@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 
 class TenantSummary extends StatelessWidget {
-  const TenantSummary();
+  const TenantSummary({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return FutureBuilder<List<DataPenghuni>>(
+      future: PenghuniDatabase.instance.getPenghuni(),
+      builder: (context, snapshot) {
+        final tenants = snapshot.data ?? const <DataPenghuni>[];
+        return Card(
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
@@ -42,7 +47,7 @@ class TenantSummary extends StatelessWidget {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        '${jumlahPenghuni()} Orang',
+                        '${tenants.length} Orang',
                         style: TextStyle(
                           color: Color(0xFF123A83),
                           fontSize: 22,
@@ -66,7 +71,7 @@ class TenantSummary extends StatelessWidget {
                 Expanded(
                   child: _StatusCard(
                     label: 'Tinggal',
-                    count: '${jumlahPenghuniStatus('Aktif')}',
+                    count: '${tenants.where((item) => item.status == 'Aktif').length}',
                     color: Color(0xFF16B878),
                   ),
                 ),
@@ -74,7 +79,7 @@ class TenantSummary extends StatelessWidget {
                 Expanded(
                   child: _StatusCard(
                     label: 'Cuti',
-                    count: '${jumlahPenghuniStatus('Cuti')}',
+                    count: '${tenants.where((item) => item.status == 'Cuti').length}',
                     color: Color(0xFFFFB51B),
                   ),
                 ),
@@ -82,7 +87,7 @@ class TenantSummary extends StatelessWidget {
                 Expanded(
                   child: _StatusCard(
                     label: 'Keluar',
-                    count: '${jumlahPenghuniStatus('Keluar')}',
+                    count: '${tenants.where((item) => item.status == 'Keluar').length}',
                     color: Color(0xFFF04444),
                   ),
                 ),
@@ -116,6 +121,8 @@ class TenantSummary extends StatelessWidget {
           },
         ),
       ),
+        );
+      },
     );
   }
 }
