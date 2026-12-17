@@ -80,7 +80,7 @@ class Dashboard extends StatelessWidget {
                             'Pantau kos dan penghuni Anda hari ini.',
                             style: TextStyle(
                               color: Color(0xFFDCEAFF),
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -116,7 +116,7 @@ class Dashboard extends StatelessWidget {
                           const Expanded(
                             child: Text(
                               'Cari data kos atau penghuni...',
-                              style: TextStyle(color: _muted, fontSize: 11),
+                              style: TextStyle(color: _muted, fontSize: 12),
                             ),
                           ),
                           Icon(Icons.tune_rounded, color: _blue, size: 19),
@@ -197,7 +197,7 @@ class Dashboard extends StatelessWidget {
                               'Ringkasan hunian',
                               style: TextStyle(
                                 color: _ink,
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -206,7 +206,7 @@ class Dashboard extends StatelessWidget {
                               'Kamar terisi dan kosong dalam satu tempat.',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: _muted, fontSize: 9),
+                              style: TextStyle(color: _muted, fontSize: 10),
                             ),
                           ],
                         ),
@@ -224,7 +224,7 @@ class Dashboard extends StatelessWidget {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           textStyle: const TextStyle(
-                            fontSize: 9,
+                            fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -238,7 +238,7 @@ class Dashboard extends StatelessWidget {
                   'Ringkasan kos',
                   style: TextStyle(
                     color: _ink,
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -294,7 +294,7 @@ class Dashboard extends StatelessWidget {
                         'Aktivitas terbaru',
                         style: TextStyle(
                           color: _ink,
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -387,7 +387,7 @@ class _CategoryShortcut extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Dashboard._muted,
-              fontSize: 9,
+              fontSize: 10,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -431,7 +431,7 @@ class _CompactStat extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Dashboard._muted, fontSize: 9),
+            style: const TextStyle(color: Dashboard._muted, fontSize: 10),
           ),
           const SizedBox(height: 1),
           Row(
@@ -440,7 +440,7 @@ class _CompactStat extends StatelessWidget {
                 value,
                 style: const TextStyle(
                   color: Dashboard._ink,
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -453,7 +453,7 @@ class _CompactStat extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: color,
-                      fontSize: 7,
+                      fontSize: 8,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -497,14 +497,14 @@ class _IncomeCard extends StatelessWidget {
                   children: [
                     Text(
                       'Pendapatan bulan ini',
-                      style: TextStyle(color: Dashboard._muted, fontSize: 9),
+                      style: TextStyle(color: Dashboard._muted, fontSize: 10),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Rp 7.500.000',
                       style: TextStyle(
                         color: Dashboard._ink,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -521,13 +521,13 @@ class _IncomeCard extends StatelessWidget {
                     '+12%',
                     style: TextStyle(
                       color: Color(0xFF16845E),
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     'dari bulan lalu',
-                    style: TextStyle(color: Dashboard._muted, fontSize: 7),
+                    style: TextStyle(color: Dashboard._muted, fontSize: 8),
                   ),
                 ],
               ),
@@ -580,7 +580,7 @@ class _ActivityTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Dashboard._ink,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -591,7 +591,7 @@ class _ActivityTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Dashboard._muted,
-                    fontSize: 8,
+                    fontSize: 10,
                   ),
                 ),
               ],
@@ -602,7 +602,7 @@ class _ActivityTile extends StatelessWidget {
             trailing,
             style: TextStyle(
               color: trailing == 'Baru' ? Dashboard._blue : color,
-              fontSize: 8,
+              fontSize: 9,
               fontWeight: FontWeight.w700,
             ),
           ),
