@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Dashboard extends StatelessWidget {
@@ -43,9 +44,18 @@ class _DashboardHome extends StatelessWidget {
         ),
         Row(
           children: [
-            Expanded(child: SummaryCard(title: 'Kamar Terisi', value: '${jumlahKamarTerisi()}')),
+            Expanded(child: FutureBuilder<List<DataPenghuni>>(
+              future: PenghuniDatabase.instance.getPenghuni(),
+              builder: (context, snapshot) => SummaryCard(title: 'Kamar Terisi', value: '${snapshot.data?.map((e) => '${e.idKos}:${e.kamar}').toSet().length ?? 0}'),
+            )),
             const SizedBox(width: 10),
-            Expanded(child: SummaryCard(title: 'Kamar Kosong', value: '${jumlahKamarKosong()}')),
+            Expanded(child: FutureBuilder<List<DataPenghuni>>(
+              future: PenghuniDatabase.instance.getPenghuni(),
+              builder: (context, snapshot) {
+                final occupied = snapshot.data?.map((e) => '${e.idKos}:${e.kamar}').toSet().length ?? 0;
+                return SummaryCard(title: 'Kamar Kosong', value: '${(jumlahKamar() - occupied).clamp(0, jumlahKamar())}');
+              },
+            )),
           ],
         ),
         const SizedBox(height: 16),

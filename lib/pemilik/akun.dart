@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Akun extends StatelessWidget {
@@ -63,10 +64,13 @@ class Akun extends StatelessWidget {
                         angka: '${jumlahKos()}',
                         label: 'Kos',
                       ),
-                      _Ringkasan(
-                        icon: Icons.people,
-                        angka: '${jumlahPenghuni()}',
-                        label: 'Penghuni',
+                      FutureBuilder<List<DataPenghuni>>(
+                        future: PenghuniDatabase.instance.getPenghuni(),
+                        builder: (context, snapshot) => _Ringkasan(
+                          icon: Icons.people,
+                          angka: '${snapshot.data?.length ?? 0}',
+                          label: 'Penghuni',
+                        ),
                       ),
                       const _Ringkasan(
                         icon: Icons.message,
