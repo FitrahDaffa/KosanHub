@@ -115,6 +115,7 @@ class _KosState extends State<Kos> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: KosCard(
                   kos: kos,
+                  onEdit: () => _editKos(kos),
                   onViewTenants: () => Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (_) => Penghuni(idKos: kos.id)),
@@ -139,6 +140,18 @@ class _KosState extends State<Kos> {
         setState(() => tambahKos(kos));
       }
     });
+  }
+
+  Future<void> _editKos(DataKos kos) async {
+    final updated = await showDialog<DataKos>(
+      context: context,
+      builder: (_) => _EditKosDialog(kos: kos),
+    );
+    if (updated == null || !mounted) return;
+    await PenghuniDatabase.instance.updateKos(updated);
+    final index = daftarKos.indexWhere((item) => item.id == updated.id);
+    if (index != -1) daftarKos[index] = updated;
+    setState(() {});
   }
 
   Widget _buildSearchField() {
@@ -169,6 +182,79 @@ class _AddKosDialog extends StatefulWidget {
 
   @override
   State<_AddKosDialog> createState() => _AddKosDialogState();
+}
+
+class _EditKosDialog extends StatefulWidget {
+  final DataKos kos;
+  const _EditKosDialog({required this.kos});
+  @override
+  State<_EditKosDialog> createState() => _EditKosDialogState();
+}
+
+class _EditKosDialogState extends State<_EditKosDialog> {
+  static const _initialPosition = LatLng(-6.9147, 107.6098);
+  late final _nama = TextEditingController(text: widget.kos.nama);
+  late final _alamat = TextEditingController(text: widget.kos.alamat);
+  late final _kamar = TextEditingController(text: widget.kos.jumlahKamar.toString());
+  LatLng? _selectedPosition;
+  bool _resolving = false;
+  late String _status = widget.kos.statusTampilan;
+
+  Future<void> _selectLocation(LatLng position) async {
+    setState(() { _selectedPosition = position; _resolving = true; });
+    try {
+      final places = await placemarkFromCoordinates(position.latitude, position.longitude);
+      if (!mounted) return;
+      if (places.isNotEmpty) {
+        final place = places.first;
+        final address = [place.street, place.subLocality, place.locality, place.subAdministrativeArea, place.administrativeArea]
+            .whereType<String>().map((part) => part.trim()).where((part) => part.isNotEmpty).toSet().join(', ');
+        _alamat.text = address.isEmpty ? '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}' : address;
+      } else {
+        _alamat.text = '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
+      }
+    } catch (_) {
+      if (mounted) _alamat.text = '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
+    } finally { if (mounted) setState(() => _resolving = false); }
+  }
+
+  @override
+  void dispose() { _nama.dispose(); _alamat.dispose(); _kamar.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Edit Kos'),
+    content: SizedBox(width: 360, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      TextField(controller: _nama, decoration: const InputDecoration(labelText: 'Nama kos')),
+      ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(height: 180, child: FlutterMap(
+        options: MapOptions(initialCenter: _initialPosition, initialZoom: 14, onTap: (_, point) => _selectLocation(point)),
+        children: [
+          TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.flutter_application_1'),
+          if (_selectedPosition != null) MarkerLayer(markers: [Marker(point: _selectedPosition!, width: 40, height: 40, child: const Icon(Icons.location_pin, color: Colors.pink, size: 40))]),
+          const RichAttributionWidget(attributions: [TextSourceAttribution('© OpenStreetMap contributors')]),
+        ],
+      ))),
+      const Align(alignment: Alignment.centerLeft, child: Text('Ketuk peta untuk memperbarui alamat', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      TextField(controller: _alamat, decoration: InputDecoration(labelText: 'Alamat', suffixIcon: _resolving ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))) : null)),
+      TextField(controller: _kamar, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Jumlah kamar')),
+      DropdownButtonFormField<String>(
+        initialValue: _status,
+        decoration: const InputDecoration(labelText: 'Status kos'),
+        items: const ['Aktif', 'Renovasi', 'Tidak Aktif'].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+        onChanged: (value) { if (value != null) setState(() => _status = value); },
+      ),
+    ]))),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+      FilledButton(onPressed: () {
+        final nama = _nama.text.trim();
+        final alamat = _alamat.text.trim();
+        final kamar = int.tryParse(_kamar.text.trim());
+        if (nama.isEmpty || alamat.isEmpty || kamar == null || kamar < 1) return;
+        Navigator.pop(context, DataKos(id: widget.kos.id, nama: nama, alamat: alamat, jumlahKamar: kamar, aktif: _status == 'Aktif', status: _status, warna: widget.kos.warna));
+      }, child: const Text('Simpan')),
+    ],
+  );
 }
 
 class _AddKosDialogState extends State<_AddKosDialog> {

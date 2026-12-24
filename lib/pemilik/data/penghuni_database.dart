@@ -15,9 +15,9 @@ class PenghuniDatabase {
     final dbPath = await getDatabasesPath();
     _database = await openDatabase(
       p.join(dbPath, 'kosanhub.db'),
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
-        await db.execute('CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1)');
+        await db.execute("CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'Aktif')");
         await db.execute('''
           CREATE TABLE penghuni (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,7 +28,7 @@ class PenghuniDatabase {
           )
         ''');
         for (final kos in daftarKos) {
-          await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
+          await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0, 'status': kos.statusTampilan});
         }
       },
       onUpgrade: (db, oldVersion, newVersion) async {
@@ -38,6 +38,7 @@ class PenghuniDatabase {
             await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
           }
         }
+        if (oldVersion < 3) await db.execute("ALTER TABLE kos ADD COLUMN status TEXT NOT NULL DEFAULT 'Aktif'");
       },
     );
     return _database!;
@@ -73,11 +74,21 @@ class PenghuniDatabase {
 
   Future<List<DataKos>> getKos() async {
     final rows = await (await database).query('kos', orderBy: 'rowid DESC');
-    return rows.map((row) => DataKos(id: row['id'] as String, nama: row['nama'] as String, alamat: row['alamat'] as String, jumlahKamar: row['jumlah_kamar'] as int, aktif: (row['aktif'] as int) == 1, warna: const [Color(0xFFB7D7F5), Color(0xFFE8F2FF)])).toList();
+    return rows.map((row) => DataKos(id: row['id'] as String, nama: row['nama'] as String, alamat: row['alamat'] as String, jumlahKamar: row['jumlah_kamar'] as int, aktif: (row['aktif'] as int) == 1, status: row['status'] as String?, warna: const [Color(0xFFB7D7F5), Color(0xFFE8F2FF)])).toList();
   }
 
   Future<void> tambahKos(DataKos kos) async {
-    await (await database).insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
+    await (await database).insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0, 'status': kos.statusTampilan});
+  }
+
+  Future<void> updateKos(DataKos kos) async {
+    await (await database).update('kos', {
+      'nama': kos.nama,
+      'alamat': kos.alamat,
+      'jumlah_kamar': kos.jumlahKamar,
+      'aktif': kos.aktif ? 1 : 0,
+      'status': kos.statusTampilan,
+    }, where: 'id = ?', whereArgs: [kos.id]);
   }
 
   Future<void> hapusPenghuni(int id) async {

@@ -6,6 +6,7 @@ class DataKos {
   final String alamat;
   final int jumlahKamar;
   final bool aktif;
+  final String? status;
   final List<Color> warna;
 
   const DataKos({
@@ -15,7 +16,10 @@ class DataKos {
     required this.jumlahKamar,
     required this.warna,
     this.aktif = true,
+    this.status,
   });
+
+  String get statusTampilan => status ?? (aktif ? 'Aktif' : 'Tidak Aktif');
 }
 
 class DataPenghuni {
