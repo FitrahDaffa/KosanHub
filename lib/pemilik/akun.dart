@@ -180,11 +180,14 @@ class Akun extends StatelessWidget {
                   color: _blue,
                 ),
                 const _StatDivider(),
-                _AccountStat(
-                  icon: Icons.people_alt_rounded,
-                  value: '${jumlahPenghuni()}',
-                  label: 'Penghuni',
-                  color: const Color(0xFF18A77A),
+                FutureBuilder<List<DataPenghuni>>(
+                  future: PenghuniDatabase.instance.getPenghuni(),
+                  builder: (context, snapshot) => _AccountStat(
+                    icon: Icons.people_alt_rounded,
+                    value: '${snapshot.data?.length ?? 0}',
+                    label: 'Penghuni',
+                    color: const Color(0xFF18A77A),
+                  ),
                 ),
                 const _StatDivider(),
                 _AccountStat(
