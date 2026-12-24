@@ -118,54 +118,229 @@ class _KosState extends State<Kos> {
   void _showAddKosDialog() {
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tambah Kos'),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFF8FAFE),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        title: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE7F0FF),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(
+                Icons.apartment_rounded,
+                color: Color(0xFF2878E5),
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Tambah kos',
+                    style: TextStyle(
+                      color: Color(0xFF17243A),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Lengkapi informasi kos Anda.',
+                    style: TextStyle(
+                      color: Color(0xFF788397),
+                      fontSize: 11,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         content: SizedBox(
-          width: 320,
+          width: 360,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Text(
+                  'Lokasi kos',
+                  style: TextStyle(
+                    color: Color(0xFF17243A),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    'lib/gambar demo/maps.png',
-                    height: 180,
+                  borderRadius: BorderRadius.circular(15),
+                  child: SizedBox(
+                    height: 142,
                     width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 180,
-                      color: const Color(0xFFE5F0FF),
-                      alignment: Alignment.center,
-                      child: const Text('Gambar maps tidak dapat dimuat'),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          'lib/gambar demo/maps.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                            color: const Color(0xFFE5F0FF),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.map_outlined,
+                              color: Color(0xFF2878E5),
+                              size: 34,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 9,
+                          bottom: 9,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  color: Color(0xFF2878E5),
+                                  size: 15,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Pratinjau area kos',
+                                  style: TextStyle(
+                                    color: Color(0xFF17243A),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                const TextField(
-                  decoration: InputDecoration(labelText: 'Nama kos'),
+                const SizedBox(height: 14),
+                const Text(
+                  'Informasi kos',
+                  style: TextStyle(
+                    color: Color(0xFF17243A),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const TextField(
-                  decoration: InputDecoration(labelText: 'Alamat'),
+                const SizedBox(height: 8),
+                TextField(
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _kosInputDecoration(
+                    'Nama kos',
+                    Icons.home_work_outlined,
+                    hint: 'Contoh: Kos Melati',
+                  ),
                 ),
-                const TextField(
+                const SizedBox(height: 10),
+                TextField(
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLines: 2,
+                  minLines: 1,
+                  decoration: _kosInputDecoration(
+                    'Alamat lengkap',
+                    Icons.location_on_outlined,
+                    hint: 'Nama jalan, nomor, dan kota',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Jumlah kamar'),
+                  decoration: _kosInputDecoration(
+                    'Jumlah kamar',
+                    Icons.door_front_door_outlined,
+                    hint: 'Contoh: 12 kamar',
+                  ),
                 ),
               ],
             ),
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+          SizedBox(
+            height: 44,
+            child: OutlinedButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF526176),
+                side: const BorderSide(color: Color(0xFFDCE3EE)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text('Batal'),
+            ),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tambah'),
+          const SizedBox(width: 5),
+          SizedBox(
+            height: 44,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.pop(dialogContext),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF2878E5),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Tambah kos'),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  InputDecoration _kosInputDecoration(
+    String label,
+    IconData icon, {
+    String? hint,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon, size: 19, color: const Color(0xFF748AB4)),
+      filled: true,
+      fillColor: Colors.white,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+      labelStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+      hintStyle: const TextStyle(color: Color(0xFFA0A9B8), fontSize: 11),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF2878E5), width: 1.4),
       ),
     );
   }

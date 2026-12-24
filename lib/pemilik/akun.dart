@@ -7,123 +7,281 @@ import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 class Akun extends StatelessWidget {
   const Akun({super.key});
 
+  static const _blue = Color(0xFF2878E5);
+  static const _ink = Color(0xFF17243A);
+  static const _muted = Color(0xFF788397);
+  static const _canvas = Color(0xFFF5F6FA);
+
+  void _showNotice(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final keluar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari akun?'),
+        content: const Text('Anda perlu masuk kembali untuk mengelola kos.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (keluar == true && context.mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const Login()),
+        (route) => false,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 4,
-      backgroundColor: const Color(0xFFF3F7FF),
+      backgroundColor: _canvas,
       appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Akun'),
-            Text(
-              'Kelola akun dan pengaturan kos Anda.',
-              style: TextStyle(fontSize: 12),
-            ),
-          ],
-        ),
-        backgroundColor: Colors.blue,
+        title: const Text('Akun'),
+        backgroundColor: _blue,
         foregroundColor: Colors.white,
+        elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
         children: [
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: const CircleAvatar(
-                radius: 30,
-                child: Icon(Icons.person, size: 36),
-              ),
-              title: const Text(
-                'Budi Santoso',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: const Text('budi.santoso@example.com'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {},
+          const Text(
+            'Profil pemilik',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
             ),
           ),
+          const SizedBox(height: 4),
+          const Text(
+            'Kelola informasi akun dan preferensi Anda.',
+            style: TextStyle(color: _muted, fontSize: 12),
+          ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Ringkasan Akun',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2878E5), Color(0xFF4D91F0)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x222878E5),
+                  blurRadius: 16,
+                  offset: Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      width: 1.5,
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
+                ),
+                const SizedBox(width: 13),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Ringkasan(
-                        icon: Icons.home,
-                        angka: '${jumlahKos()}',
-                        label: 'Kos',
-                      ),
-                      FutureBuilder<List<DataPenghuni>>(
-                        future: PenghuniDatabase.instance.getPenghuni(),
-                        builder: (context, snapshot) => _Ringkasan(
-                          icon: Icons.people,
-                          angka: '${snapshot.data?.length ?? 0}',
-                          label: 'Penghuni',
+                      Text(
+                        'Budi Santoso',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const _Ringkasan(
-                        icon: Icons.message,
-                        angka: '12',
-                        label: 'Pesan',
+                      SizedBox(height: 4),
+                      Text(
+                        'Pemilik Kos',
+                        style: TextStyle(
+                          color: Color(0xFFE4EEFF),
+                          fontSize: 11,
+                        ),
                       ),
-                      _Ringkasan(
-                        icon: Icons.campaign,
-                        angka: '${jumlahPromosiAktif()}',
-                        label: 'Promosi',
+                      SizedBox(height: 3),
+                      Text(
+                        'budi.santoso@example.com',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: const [
-                _MenuAkun(icon: Icons.person, judul: 'Informasi Akun'),
-                Divider(height: 1),
-                _MenuAkun(icon: Icons.security, judul: 'Keamanan'),
-                Divider(height: 1),
-                _MenuAkun(
-                  icon: Icons.notifications,
-                  judul: 'Pengaturan Notifikasi',
                 ),
-                Divider(height: 1),
-                _MenuAkun(icon: Icons.help, judul: 'Bantuan & Panduan'),
-                Divider(height: 1),
-                _MenuAkun(
-                  icon: Icons.description,
-                  judul: 'Kebijakan & Privasi',
+                IconButton(
+                  tooltip: 'Edit profil',
+                  onPressed: () =>
+                      _showNotice(context, 'Pengaturan profil belum tersedia.'),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
+          const _SectionHeading('Ringkasan akun'),
+          const SizedBox(height: 9),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 15),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: const Color(0xFFE8EDF5)),
+            ),
+            child: Row(
+              children: [
+                _AccountStat(
+                  icon: Icons.apartment_rounded,
+                  value: '${jumlahKos()}',
+                  label: 'Kos',
+                  color: _blue,
+                ),
+                const _StatDivider(),
+                _AccountStat(
+                  icon: Icons.people_alt_rounded,
+                  value: '${jumlahPenghuni()}',
+                  label: 'Penghuni',
+                  color: const Color(0xFF18A77A),
+                ),
+                const _StatDivider(),
+                _AccountStat(
+                  icon: Icons.campaign_rounded,
+                  value: '${jumlahPromosiAktif()}',
+                  label: 'Promosi aktif',
+                  color: const Color(0xFF8A5BE8),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 19),
+          const _SectionHeading('Pengaturan akun'),
+          const SizedBox(height: 9),
+          _AccountMenuCard(
+            children: [
+              _AccountMenuItem(
+                icon: Icons.person_outline_rounded,
+                title: 'Informasi akun',
+                subtitle: 'Nama, email, dan nomor telepon',
+                color: _blue,
+                onTap: () => _showNotice(
+                  context,
+                  'Pengaturan informasi akun belum tersedia.',
+                ),
+              ),
+              _AccountMenuItem(
+                icon: Icons.lock_outline_rounded,
+                title: 'Keamanan',
+                subtitle: 'Kata sandi dan keamanan akun',
+                color: const Color(0xFF8A5BE8),
+                onTap: () =>
+                    _showNotice(context, 'Pengaturan keamanan belum tersedia.'),
+              ),
+              _AccountMenuItem(
+                icon: Icons.notifications_none_rounded,
+                title: 'Notifikasi',
+                subtitle: 'Atur pemberitahuan aplikasi',
+                color: const Color(0xFFF09B38),
+                showDivider: false,
+                onTap: () => _showNotice(
+                  context,
+                  'Pengaturan notifikasi belum tersedia.',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 17),
+          const _SectionHeading('Bantuan'),
+          const SizedBox(height: 9),
+          _AccountMenuCard(
+            children: [
+              _AccountMenuItem(
+                icon: Icons.help_outline_rounded,
+                title: 'Bantuan & panduan',
+                subtitle: 'Pelajari cara menggunakan KosanHub',
+                color: const Color(0xFF18A77A),
+                onTap: () =>
+                    _showNotice(context, 'Panduan belum tersedia.'),
+              ),
+              _AccountMenuItem(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Kebijakan & privasi',
+                subtitle: 'Informasi kebijakan penggunaan',
+                color: const Color(0xFF65758B),
+                showDivider: false,
+                onTap: () => _showNotice(
+                  context,
+                  'Informasi kebijakan belum tersedia.',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const Login()),
-              (route) => false,
-            ),
-            icon: const Icon(Icons.logout, color: Colors.red),
-            label: const Text(
-              'Keluar Akun',
-              style: TextStyle(color: Colors.red),
-            ),
+            onPressed: () => _confirmLogout(context),
+            icon: const Icon(Icons.logout_rounded, size: 18),
+            label: const Text('Keluar dari akun'),
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.all(16),
-              side: const BorderSide(color: Colors.red),
+              foregroundColor: const Color(0xFFD84C4C),
+              side: const BorderSide(color: Color(0xFFF0CACA)),
+              backgroundColor: const Color(0xFFFFF8F8),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Center(
+            child: Text(
+              'KosanHub · Versi 1.0.0',
+              style: TextStyle(color: _muted, fontSize: 10),
             ),
           ),
         ],
@@ -132,15 +290,35 @@ class Akun extends StatelessWidget {
   }
 }
 
-class _Ringkasan extends StatelessWidget {
-  final IconData icon;
-  final String angka;
-  final String label;
+class _SectionHeading extends StatelessWidget {
+  final String title;
 
-  const _Ringkasan({
+  const _SectionHeading(this.title);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: Akun._ink,
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+}
+
+class _AccountStat extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+
+  const _AccountStat({
     required this.icon,
-    required this.angka,
+    required this.value,
     required this.label,
+    required this.color,
   });
 
   @override
@@ -148,13 +326,21 @@ class _Ringkasan extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: Colors.blue),
-          const SizedBox(height: 6),
-          Text(angka, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 5),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Akun._ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10),
+            style: const TextStyle(color: Akun._muted, fontSize: 10),
           ),
         ],
       ),
@@ -162,19 +348,87 @@ class _Ringkasan extends StatelessWidget {
   }
 }
 
-class _MenuAkun extends StatelessWidget {
-  final IconData icon;
-  final String judul;
-
-  const _MenuAkun({required this.icon, required this.judul});
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.blue),
-      title: Text(judul),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {},
+    return Container(width: 1, height: 42, color: const Color(0xFFE9EDF4));
+  }
+}
+
+class _AccountMenuCard extends StatelessWidget {
+  final List<Widget> children;
+
+  const _AccountMenuCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFE8EDF5)),
+      ),
+      child: Column(children: children),
+    );
+  }
+}
+
+class _AccountMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+  final bool showDivider;
+
+  const _AccountMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+    this.showDivider = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: Akun._ink,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(color: Akun._muted, fontSize: 10),
+          ),
+          trailing: const Icon(
+            Icons.chevron_right_rounded,
+            color: Akun._muted,
+            size: 20,
+          ),
+        ),
+        if (showDivider)
+          const Divider(height: 1, indent: 62, endIndent: 13),
+      ],
     );
   }
 }
