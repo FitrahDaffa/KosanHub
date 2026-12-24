@@ -208,6 +208,28 @@ class _PenghuniState extends State<Penghuni> {
       ),
     );
     if (berhasil == true) {
+      final kos = cariKos(kosId);
+      final penghuniKos = await PenghuniDatabase.instance.getPenghuni(idKos: kosId);
+      final kamarTerisi = penghuniKos
+          .where((item) => item.status == 'Aktif')
+          .map((item) => item.kamar.trim().toLowerCase())
+          .toSet()
+          .length;
+      if (kos != null && kamarTerisi >= kos.jumlahKamar) {
+        if (mounted) {
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Kos telah penuh'),
+              content: Text('${kos.nama} sudah mencapai kapasitas ${kos.jumlahKamar} kamar.'),
+              actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup'))],
+            ),
+          );
+        }
+        namaController.dispose();
+        kamarController.dispose();
+        return;
+      }
       await PenghuniDatabase.instance.tambahPenghuni(
         DataPenghuni(
           nama: namaController.text.trim(),
