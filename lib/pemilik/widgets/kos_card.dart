@@ -5,8 +5,9 @@ import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 class KosCard extends StatelessWidget {
   final DataKos kos;
   final VoidCallback? onViewTenants;
+  final VoidCallback? onEdit;
 
-  const KosCard({super.key, required this.kos, required this.onViewTenants});
+  const KosCard({super.key, required this.kos, required this.onViewTenants, this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +34,10 @@ class KosCard extends StatelessWidget {
                   tooltip: 'Opsi ${kos.nama}',
                   icon: const Icon(Icons.more_vert, color: Color(0xFF7187B2)),
                   itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'detail', child: Text('Detail kos')),
                     PopupMenuItem(value: 'edit', child: Text('Edit kos')),
                   ],
                   onSelected: (value) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('$value: ${kos.nama}')),
-                    );
+                    if (value == 'edit') onEdit?.call();
                   },
                 ),
               ],
@@ -131,7 +129,7 @@ class _KosInformation extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                kos.aktif ? 'Aktif' : 'Tidak Aktif',
+                kos.statusTampilan,
                 style: TextStyle(
                   color: kos.aktif
                       ? const Color(0xFF169B64)

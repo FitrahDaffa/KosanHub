@@ -6,6 +6,7 @@ class DataKos {
   final String alamat;
   final int jumlahKamar;
   final bool aktif;
+  final String? status;
   final List<Color> warna;
 
   const DataKos({
@@ -15,7 +16,10 @@ class DataKos {
     required this.jumlahKamar,
     required this.warna,
     this.aktif = true,
+    this.status,
   });
+
+  String get statusTampilan => status ?? (aktif ? 'Aktif' : 'Tidak Aktif');
 }
 
 class DataPenghuni {
@@ -34,7 +38,7 @@ class DataPenghuni {
   });
 }
 
-const daftarKos = <DataKos>[
+final daftarKos = <DataKos>[
   DataKos(
     id: 'melati',
     nama: 'Kos Melati',
@@ -65,6 +69,8 @@ const daftarKos = <DataKos>[
     warna: [Color(0xFFC9D5E7), Color(0xFFF0F4FA)],
   ),
 ];
+
+void tambahKos(DataKos kos) => daftarKos.insert(0, kos);
 
 DataKos? cariKos(String id) {
   for (final kos in daftarKos) {

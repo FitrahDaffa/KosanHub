@@ -367,17 +367,49 @@ class _CategoryShortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Column(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE5F0FF),
-              borderRadius: BorderRadius.circular(14),
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Text(
+          'Halo, Pemilik!',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+        const Text('Berikut ringkasan kos Anda hari ini.'),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(child: FutureBuilder<List<DataKos>>(future: PenghuniDatabase.instance.getKos(), builder: (context, snapshot) => SummaryCard(title: 'Total Kos', value: '${snapshot.data?.length ?? jumlahKos()}'))),
+            const SizedBox(width: 10),
+            Expanded(child: SummaryCard(title: 'Total Kamar', value: '${jumlahKamar()}')),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(child: FutureBuilder<List<DataPenghuni>>(
+              future: PenghuniDatabase.instance.getPenghuni(),
+              builder: (context, snapshot) {
+                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
+                return SummaryCard(title: 'Kamar Terisi', value: '$occupied');
+              },
+            )),
+            const SizedBox(width: 10),
+            Expanded(child: FutureBuilder<List<DataPenghuni>>(
+              future: PenghuniDatabase.instance.getPenghuni(),
+              builder: (context, snapshot) {
+                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
+                return SummaryCard(title: 'Kamar Kosong', value: '${(jumlahKamar() - occupied).clamp(0, jumlahKamar())}');
+              },
+            )),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.account_balance_wallet, color: Colors.blue),
+            title: Text('Pendapatan Bulan Ini'),
+            subtitle: Text(
+              'Rp 7.500.000',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             child: Icon(icon, color: Dashboard._blue, size: 20),
           ),
