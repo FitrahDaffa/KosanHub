@@ -8,12 +8,18 @@ class BantuanPanduan extends StatelessWidget {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 4,
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Bantuan & panduan'),
-        backgroundColor: const Color(0xFF2878E5),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
@@ -21,7 +27,7 @@ class BantuanPanduan extends StatelessWidget {
           const Text(
             'Panduan penggunaan',
             style: TextStyle(
-              color: Color(0xFF17243A),
+              color: Color(0xFF101F50),
               fontSize: 21,
               fontWeight: FontWeight.w800,
             ),
@@ -29,7 +35,7 @@ class BantuanPanduan extends StatelessWidget {
           const SizedBox(height: 5),
           const Text(
             'Jawaban singkat untuk fitur pemilik kos.',
-            style: TextStyle(color: Color(0xFF788397), fontSize: 12),
+            style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
           ),
           const SizedBox(height: 14),
           const _GuideCard(
@@ -80,12 +86,12 @@ class _GuideCard extends StatelessWidget {
         side: const BorderSide(color: Color(0xFFE8EDF5)),
       ),
       child: ExpansionTile(
-        iconColor: const Color(0xFF2878E5),
-        collapsedIconColor: const Color(0xFF788397),
+        iconColor: const Color(0xFF2F80ED),
+        collapsedIconColor: const Color(0xFF8291AF),
         title: Text(
           question,
           style: const TextStyle(
-            color: Color(0xFF17243A),
+            color: Color(0xFF101F50),
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
@@ -97,7 +103,7 @@ class _GuideCard extends StatelessWidget {
             child: Text(
               answer,
               style: const TextStyle(
-                color: Color(0xFF65758B),
+                color: Color(0xFF8998B5),
                 fontSize: 12,
                 height: 1.5,
               ),

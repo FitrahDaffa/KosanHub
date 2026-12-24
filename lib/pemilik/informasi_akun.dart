@@ -6,7 +6,7 @@ import 'package:flutter_application_1/pemilik/widgets/account_info_item.dart';
 class InformasiAkun extends StatelessWidget {
   const InformasiAkun({super.key});
 
-  static const _canvas = Color(0xFFF5F6FA);
+  static const _canvas = Color(0xFFF3F4F6);
 
   @override
   Widget build(BuildContext context) {
@@ -21,28 +21,34 @@ class InformasiAkun extends StatelessWidget {
       selectedIndex: 4,
       backgroundColor: _canvas,
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Informasi akun'),
-        backgroundColor: const Color(0xFF2878E5),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
         children: [
           const Text(
-            'Data pemilik',
+            'Informasi profil',
             style: TextStyle(
-              color: Color(0xFF17243A),
-              fontSize: 21,
+              color: Color(0xFF101F50),
+              fontSize: 23,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 5),
           const Text(
             'Informasi akun yang digunakan untuk mengelola KosanHub.',
-            style: TextStyle(color: Color(0xFF788397), fontSize: 12),
+            style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Container(
             decoration: BoxDecoration(
               color: Colors.white,

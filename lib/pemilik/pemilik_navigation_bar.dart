@@ -49,7 +49,7 @@ class PemilikNavigationBar extends StatelessWidget {
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
         NavigationDestination(icon: Icon(Icons.apartment), label: 'Kos'),
-        NavigationDestination(icon: Icon(Icons.forum), label: 'Chat Grup'),
+        NavigationDestination(icon: Icon(Icons.forum), label: 'Chat'),
         NavigationDestination(icon: Icon(Icons.people), label: 'Penghuni'),
         NavigationDestination(icon: Icon(Icons.person), label: 'Akun'),
       ],

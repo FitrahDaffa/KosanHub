@@ -54,12 +54,18 @@ class _NotifikasiPemilikState extends State<NotifikasiPemilik> {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: widget.selectedIndex,
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Notifikasi'),
-        backgroundColor: const Color(0xFF2878E5),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: FutureBuilder<Map<String, bool>>(
         future: _preferences,
@@ -78,7 +84,7 @@ class _NotifikasiPemilikState extends State<NotifikasiPemilik> {
               const Text(
                 'Preferensi notifikasi',
                 style: TextStyle(
-                  color: Color(0xFF17243A),
+                  color: Color(0xFF101F50),
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                 ),
@@ -86,7 +92,7 @@ class _NotifikasiPemilikState extends State<NotifikasiPemilik> {
               const SizedBox(height: 5),
               const Text(
                 'Pilih informasi yang ingin ditampilkan aplikasi.',
-                style: TextStyle(color: Color(0xFF788397), fontSize: 12),
+                style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
               ),
               const SizedBox(height: 15),
               _NotificationCard(
@@ -136,7 +142,7 @@ class _NotifikasiPemilikState extends State<NotifikasiPemilik> {
               const Text(
                 'Aktivitas terbaru',
                 style: TextStyle(
-                  color: Color(0xFF17243A),
+                  color: Color(0xFF101F50),
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -196,7 +202,7 @@ class _EmptyNotifications extends StatelessWidget {
       ),
       child: const Text(
         'Belum ada aktivitas. Notifikasi baru akan muncul di sini.',
-        style: TextStyle(color: Color(0xFF788397), fontSize: 12),
+        style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
       ),
     );
   }
@@ -228,7 +234,7 @@ class _NotificationMessage extends StatelessWidget {
               notification['category'] == 'penghuni_baru'
                   ? Icons.person_add_alt_1_rounded
                   : Icons.notifications_active_outlined,
-              color: const Color(0xFF2878E5),
+              color: const Color(0xFF2F80ED),
             ),
           ),
           title: Text(
@@ -238,7 +244,7 @@ class _NotificationMessage extends StatelessWidget {
           subtitle: Text(notification['body'] as String),
           trailing: isRead
               ? null
-              : const Icon(Icons.circle, color: Color(0xFF2878E5), size: 10),
+              : const Icon(Icons.circle, color: Color(0xFF2F80ED), size: 10),
         ),
         if (showDivider) const Divider(height: 1, indent: 70, endIndent: 12),
       ],
@@ -288,17 +294,17 @@ class _NotificationOption extends StatelessWidget {
         SwitchListTile.adaptive(
           value: value,
           onChanged: onChanged,
-          secondary: Icon(icon, color: const Color(0xFF2878E5)),
+          secondary: Icon(icon, color: const Color(0xFF2F80ED)),
           title: Text(
             title,
             style: const TextStyle(
-              color: Color(0xFF17243A),
+              color: Color(0xFF101F50),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
           ),
           subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
-          activeTrackColor: const Color(0xFF2878E5),
+          activeTrackColor: const Color(0xFF2F80ED),
         ),
         if (showDivider)
           const Divider(height: 1, indent: 58, endIndent: 14),

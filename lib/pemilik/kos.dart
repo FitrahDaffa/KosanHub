@@ -46,32 +46,96 @@ class _KosState extends State<Kos> {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 1,
-      backgroundColor: const Color(0xFFF3F7FF),
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: const Text('Daftar Kos'),
-        backgroundColor: Colors.blue,
+        toolbarHeight: 62,
+        title: const Text('Kos & kamar'),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
+        elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
         children: [
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2F80ED), Color(0xFF2F80ED)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              children: [
+                CircleAvatar(
+                  radius: 23,
+                  backgroundColor: Color(0x33FFFFFF),
+                  child: Icon(Icons.apartment_rounded, color: Colors.white),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kelola properti',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Atur kos, kamar, dan informasi penghuni.',
+                        style: TextStyle(
+                          color: Color(0xFFE4EEFF),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           TenantSummary(jumlahKosOverride: jumlahKos()),
-          const SizedBox(height: 20),
+          const SizedBox(height: 19),
           LayoutBuilder(
             builder: (context, constraints) {
               final title = const Text(
                 'Daftar Kos',
                 style: TextStyle(
-                  color: Color(0xFF123A83),
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF101F50),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
                 ),
               );
               final search = _buildSearchField();
               final addButton = ElevatedButton.icon(
                 onPressed: _showAddKosDialog,
-                icon: const Icon(Icons.add),
-                label: const Text('Tambah Kos'),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Tambah kos'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2F80ED),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
               );
 
               if (constraints.maxWidth > 600) {
@@ -159,18 +223,18 @@ class _KosState extends State<Kos> {
       controller: _searchController,
       onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
       decoration: InputDecoration(
-        hintText: 'Cari nama kos...',
+        hintText: 'Cari nama atau alamat kos',
         prefixIcon: const Icon(Icons.search, color: Color(0xFF748AB4)),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: Color(0xFFD9E8FF)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: Colors.blue),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF2F80ED), width: 1.4),
         ),
       ),
     );
