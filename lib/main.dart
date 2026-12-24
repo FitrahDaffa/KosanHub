@@ -3,7 +3,7 @@ import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/akun.dart';
 import 'package:flutter_application_1/pemilik/dashboard.dart';
 import 'package:flutter_application_1/pemilik/kos.dart';
-import 'package:flutter_application_1/pemilik/pemasaran.dart';
+import 'package:flutter_application_1/pemilik/chat_grup.dart';
 import 'package:flutter_application_1/pemilik/penghuni.dart';
 import 'package:flutter_application_1/pencariKosan/dashboard.dart';
 import 'package:flutter_application_1/pencariKosan/favorit.dart';
@@ -25,7 +25,7 @@ class MainApp extends StatelessWidget {
       routes: {
         '/pemilik/dashboard': (_) => const Dashboard(),
         '/pemilik/kos': (_) => const Kos(),
-        '/pemilik/pemasaran': (_) => const Pemasaran(),
+        '/pemilik/chat': (_) => const ChatGrup(),
         '/pemilik/penghuni': (_) => const Penghuni(),
         '/pemilik/akun': (_) => const Akun(),
 

@@ -164,9 +164,9 @@ class Dashboard extends StatelessWidget {
                     ),
                     Expanded(
                       child: _CategoryShortcut(
-                        title: 'Promosi',
-                        icon: Icons.campaign_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/pemasaran'),
+                        title: 'Chat Grup',
+                        icon: Icons.groups_rounded,
+                        onTap: () => _openRoute(context, '/pemilik/chat'),
                       ),
                     ),
                     Expanded(

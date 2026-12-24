@@ -227,9 +227,7 @@ class _ChatButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: active
-        ? () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Fitur chat grup belum tersedia.')),
-          )
+        ? () => Navigator.pushNamed(context, '/pemilik/chat')
         : null,
     icon: const Icon(Icons.chat_bubble_outline, size: 17),
     label: const Text('Chat Grup', style: TextStyle(fontSize: 12)),
@@ -326,9 +324,7 @@ class GroupChatCard extends StatelessWidget {
           const SizedBox(width: 8),
           IconButton(
             tooltip: 'Lihat semua grup',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fitur chat grup belum tersedia.')),
-            ),
+            onPressed: () => Navigator.pushNamed(context, '/pemilik/chat'),
             icon: const Icon(Icons.chevron_right, color: Colors.blue),
           ),
         ],

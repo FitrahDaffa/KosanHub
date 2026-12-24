@@ -20,7 +20,7 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     _database = await openDatabase(
       p.join(dbPath, 'kosanhub.db'),
-      version: 4,
+      version: 5,
       onCreate: (db, version) async {
         await db.execute("CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'Aktif')");
         await db.execute('''
@@ -36,6 +36,7 @@ class DatabaseHelper {
           await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0, 'status': kos.statusTampilan});
         }
         await _createAccountsTable(db);
+        await _createGroupMessagesTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -46,6 +47,7 @@ class DatabaseHelper {
         }
         if (oldVersion < 3) await db.execute("ALTER TABLE kos ADD COLUMN status TEXT NOT NULL DEFAULT 'Aktif'");
         if (oldVersion < 4) await _createAccountsTable(db);
+        if (oldVersion < 5) await _createGroupMessagesTable(db);
       },
     );
     return _database!;
@@ -61,6 +63,18 @@ class DatabaseHelper {
         password_hash TEXT NOT NULL,
         password_salt TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN ('pemilik', 'pencari')),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+  }
+
+  Future<void> _createGroupMessagesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE group_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kos_id TEXT NOT NULL,
+        sender TEXT NOT NULL,
+        message TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     ''');
@@ -168,6 +182,27 @@ class DatabaseHelper {
       whereArgs: [accountId],
     );
     return true;
+  }
+
+  Future<List<Map<String, Object?>>> getPesanGrup(String kosId) async {
+    return (await database).query(
+      'group_messages',
+      where: 'kos_id = ?',
+      whereArgs: [kosId],
+      orderBy: 'id ASC',
+    );
+  }
+
+  Future<void> kirimPesanGrup({
+    required String kosId,
+    required String sender,
+    required String message,
+  }) async {
+    await (await database).insert('group_messages', {
+      'kos_id': kosId,
+      'sender': sender,
+      'message': message.trim(),
+    });
   }
 
   Future<List<DataPenghuni>> getPenghuni({String? idKos}) async {
