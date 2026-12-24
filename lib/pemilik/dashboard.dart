@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Dashboard extends StatelessWidget {
@@ -24,12 +24,12 @@ class Dashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<DataKos>>(
-      future: PenghuniDatabase.instance.getKos(),
+      future: DatabaseHelper.instance.getKos(),
       builder: (context, kosSnapshot) {
         final kos = kosSnapshot.data ?? daftarKos;
         final kamar = kos.fold<int>(0, (total, item) => total + item.jumlahKamar);
         return FutureBuilder<List<DataPenghuni>>(
-          future: PenghuniDatabase.instance.getPenghuni(),
+          future: DatabaseHelper.instance.getPenghuni(),
           builder: (context, snapshot) {
             final terisi = snapshot.data
                 ?.where((item) => item.status == 'Aktif')

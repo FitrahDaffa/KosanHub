@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 
 class Daftar extends StatefulWidget {
   const Daftar({super.key});
@@ -38,7 +38,7 @@ class _DaftarState extends State<Daftar> {
     setState(() => _saving = true);
 
     try {
-      final created = await PenghuniDatabase.instance.daftarAkun(
+      final created = await DatabaseHelper.instance.daftarAkun(
         nama: _nameController.text,
         email: _emailController.text,
         phone: _phoneController.text,

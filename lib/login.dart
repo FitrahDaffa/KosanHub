@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/daftar.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/dashboard.dart';
 import 'package:flutter_application_1/pencariKosan/dashboard.dart';
 
@@ -28,7 +28,7 @@ class _LoginState extends State<Login> {
       setState(() => _loggingIn = true);
       Map<String, Object?>? account;
       try {
-        account = await PenghuniDatabase.instance.masukAkun(
+        account = await DatabaseHelper.instance.masukAkun(
           identifier: email,
           password: password,
         );
@@ -46,7 +46,7 @@ class _LoginState extends State<Login> {
 
       final role = account?['role'] as String?;
       if (role == 'pemilik' || (email == 'dafa' && password == 'dafa')) {
-        PenghuniDatabase.instance.currentAccount = account ?? {
+        DatabaseHelper.instance.currentAccount = account ?? {
           'nama': 'Budi Santoso',
           'email': 'dafa',
           'phone': '',
@@ -57,7 +57,7 @@ class _LoginState extends State<Login> {
           MaterialPageRoute(builder: (context) => const Dashboard()),
         );
       } else if (role == 'pencari' || (email == 'rama' && password == 'rama')) {
-        PenghuniDatabase.instance.currentAccount = account ?? {
+        DatabaseHelper.instance.currentAccount = account ?? {
           'nama': 'Rama',
           'email': 'rama',
           'phone': '',

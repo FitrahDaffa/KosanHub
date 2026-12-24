@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/dashboard.dart';
 
 import 'pencari_navigation_bar.dart';
@@ -16,7 +16,7 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
   final Color background = const Color(0xFFF3F7FF);
 
   Future<void> _upgradeAccount() async {
-    final account = PenghuniDatabase.instance.currentAccount;
+    final account = DatabaseHelper.instance.currentAccount;
     final accountId = account?['id'] as int?;
     if (accountId == null) {
       tampilkanPesan('Masuk dengan akun terdaftar untuk melakukan upgrade.');
@@ -44,7 +44,7 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
     );
     if (confirmed != true || !mounted) return;
 
-    final upgraded = await PenghuniDatabase.instance
+    final upgraded = await DatabaseHelper.instance
         .upgradeAkunMenjadiPemilik(accountId);
     if (!mounted) return;
     if (!upgraded) {
@@ -133,7 +133,7 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
   // Navigation bar
   @override
   Widget build(BuildContext context) {
-    final account = PenghuniDatabase.instance.currentAccount;
+    final account = DatabaseHelper.instance.currentAccount;
     final accountName = account?['nama'] as String? ?? 'Daffa';
     final accountEmail = account?['email'] as String? ?? 'daffa@gmail.com';
 

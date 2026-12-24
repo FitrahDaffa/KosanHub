@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Penghuni extends StatefulWidget {
@@ -24,14 +24,14 @@ class _PenghuniState extends State<Penghuni> {
   }
 
   Future<void> _muatKos() async {
-    final kos = await PenghuniDatabase.instance.getKos();
+    final kos = await DatabaseHelper.instance.getKos();
     if (!mounted) return;
     if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); }
     setState(() => _kosLoaded = true);
   }
 
   void _muatData() {
-    _data = PenghuniDatabase.instance.getPenghuni(idKos: widget.idKos);
+    _data = DatabaseHelper.instance.getPenghuni(idKos: widget.idKos);
   }
 
   void _segarkan() => setState(_muatData);
@@ -121,7 +121,7 @@ class _PenghuniState extends State<Penghuni> {
 
   Future<void> _hapus(DataPenghuni penghuni) async {
     if (penghuni.id == null) return;
-    await PenghuniDatabase.instance.hapusPenghuni(penghuni.id!);
+    await DatabaseHelper.instance.hapusPenghuni(penghuni.id!);
     _segarkan();
   }
 
@@ -137,7 +137,7 @@ class _PenghuniState extends State<Penghuni> {
       ),
     );
     if (status != null && penghuni.id != null) {
-      await PenghuniDatabase.instance.updateStatus(penghuni.id!, status);
+      await DatabaseHelper.instance.updateStatus(penghuni.id!, status);
       _segarkan();
     }
   }
@@ -209,7 +209,7 @@ class _PenghuniState extends State<Penghuni> {
     );
     if (berhasil == true) {
       final kos = cariKos(kosId);
-      final penghuniKos = await PenghuniDatabase.instance.getPenghuni(idKos: kosId);
+      final penghuniKos = await DatabaseHelper.instance.getPenghuni(idKos: kosId);
       final kamarTerisi = penghuniKos
           .where((item) => item.status == 'Aktif')
           .map((item) => item.kamar.trim().toLowerCase())
@@ -230,7 +230,7 @@ class _PenghuniState extends State<Penghuni> {
         kamarController.dispose();
         return;
       }
-      await PenghuniDatabase.instance.tambahPenghuni(
+      await DatabaseHelper.instance.tambahPenghuni(
         DataPenghuni(
           nama: namaController.text.trim(),
           idKos: kosId,

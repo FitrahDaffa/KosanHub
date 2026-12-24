@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/informasi_akun.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
@@ -55,7 +55,7 @@ class Akun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = PenghuniDatabase.instance.currentAccount;
+    final account = DatabaseHelper.instance.currentAccount;
     final accountName = account?['nama'] as String? ?? 'Budi Santoso';
     final accountEmail =
         account?['email'] as String? ?? 'budi.santoso@example.com';
@@ -193,7 +193,7 @@ class Akun extends StatelessWidget {
                 ),
                 const _StatDivider(),
                 FutureBuilder<List<DataPenghuni>>(
-                  future: PenghuniDatabase.instance.getPenghuni(),
+                  future: DatabaseHelper.instance.getPenghuni(),
                   builder: (context, snapshot) => _AccountStat(
                     icon: Icons.people_alt_rounded,
                     value: '${snapshot.data?.length ?? 0}',

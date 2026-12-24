@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 import 'package:flutter_application_1/pemilik/widgets/account_info_item.dart';
 
@@ -10,7 +10,7 @@ class InformasiAkun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = PenghuniDatabase.instance.currentAccount;
+    final account = DatabaseHelper.instance.currentAccount;
     final name = account?['nama'] as String? ?? 'Budi Santoso';
     final email =
         account?['email'] as String? ?? 'budi.santoso@example.com';

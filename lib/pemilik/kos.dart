@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 import 'package:flutter_application_1/pemilik/penghuni.dart';
 import 'package:flutter_application_1/pemilik/widgets/kos_card.dart';
@@ -24,7 +24,7 @@ class _KosState extends State<Kos> {
   @override
   void initState() { super.initState(); _loadKos(); }
   Future<void> _loadKos() async {
-    try { final kos = await PenghuniDatabase.instance.getKos(); if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); } }
+    try { final kos = await DatabaseHelper.instance.getKos(); if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); } }
     finally { if (mounted) setState(() => _loadingKos = false); }
   }
 
@@ -136,7 +136,7 @@ class _KosState extends State<Kos> {
       builder: (_) => const _AddKosDialog(),
     ).then((kos) async {
       if (kos != null && mounted) {
-        await PenghuniDatabase.instance.tambahKos(kos);
+        await DatabaseHelper.instance.tambahKos(kos);
         setState(() => tambahKos(kos));
       }
     });
@@ -148,7 +148,7 @@ class _KosState extends State<Kos> {
       builder: (_) => _EditKosDialog(kos: kos),
     );
     if (updated == null || !mounted) return;
-    await PenghuniDatabase.instance.updateKos(updated);
+    await DatabaseHelper.instance.updateKos(updated);
     final index = daftarKos.indexWhere((item) => item.id == updated.id);
     if (index != -1) daftarKos[index] = updated;
     setState(() {});

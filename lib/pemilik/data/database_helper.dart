@@ -8,10 +8,10 @@ import 'package:sqflite/sqflite.dart';
 
 import 'kosan_data.dart';
 
-class PenghuniDatabase {
-  PenghuniDatabase._();
+class DatabaseHelper {
+  DatabaseHelper._();
 
-  static final PenghuniDatabase instance = PenghuniDatabase._();
+  static final DatabaseHelper instance = DatabaseHelper._();
   Database? _database;
   Map<String, Object?>? currentAccount;
 
