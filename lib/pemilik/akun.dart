@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/informasi_akun.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Akun extends StatelessWidget {
@@ -15,6 +16,13 @@ class Akun extends StatelessWidget {
   void _showNotice(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
+    );
+  }
+
+  void _openAccountInfo(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const InformasiAkun()),
     );
   }
 
@@ -47,6 +55,11 @@ class Akun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final account = PenghuniDatabase.instance.currentAccount;
+    final accountName = account?['nama'] as String? ?? 'Budi Santoso';
+    final accountEmail =
+        account?['email'] as String? ?? 'budi.santoso@example.com';
+
     return PemilikScaffold(
       selectedIndex: 4,
       backgroundColor: _canvas,
@@ -115,12 +128,12 @@ class Akun extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 13),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Budi Santoso',
+                        accountName,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -137,7 +150,7 @@ class Akun extends StatelessWidget {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        'budi.santoso@example.com',
+                        accountEmail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -149,11 +162,10 @@ class Akun extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Edit profil',
-                  onPressed: () =>
-                      _showNotice(context, 'Pengaturan profil belum tersedia.'),
+                  tooltip: 'Informasi akun',
+                  onPressed: () => _openAccountInfo(context),
                   icon: const Icon(
-                    Icons.edit_outlined,
+                    Icons.info_outline_rounded,
                     color: Colors.white,
                     size: 20,
                   ),
@@ -209,10 +221,7 @@ class Akun extends StatelessWidget {
                 title: 'Informasi akun',
                 subtitle: 'Nama, email, dan nomor telepon',
                 color: _blue,
-                onTap: () => _showNotice(
-                  context,
-                  'Pengaturan informasi akun belum tersedia.',
-                ),
+                onTap: () => _openAccountInfo(context),
               ),
               _AccountMenuItem(
                 icon: Icons.lock_outline_rounded,

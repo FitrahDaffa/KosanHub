@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/dashboard.dart';
 
 import 'pencari_navigation_bar.dart';
 
@@ -12,6 +14,49 @@ class ProfilPencariKosan extends StatefulWidget {
 class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
   final Color biru = const Color(0xFF2879E8);
   final Color background = const Color(0xFFF3F7FF);
+
+  Future<void> _upgradeAccount() async {
+    final account = PenghuniDatabase.instance.currentAccount;
+    final accountId = account?['id'] as int?;
+    if (accountId == null) {
+      tampilkanPesan('Masuk dengan akun terdaftar untuk melakukan upgrade.');
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Upgrade menjadi pemilik kos?'),
+        content: const Text(
+          'Akun ini akan beralih ke dashboard pemilik kos. Data akun tetap sama.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Upgrade akun'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final upgraded = await PenghuniDatabase.instance
+        .upgradeAkunMenjadiPemilik(accountId);
+    if (!mounted) return;
+    if (!upgraded) {
+      tampilkanPesan('Akun gagal di-upgrade. Coba masuk kembali.');
+      return;
+    }
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const Dashboard()),
+      (route) => false,
+    );
+  }
 
   void tampilkanPesan(String pesan) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
@@ -88,6 +133,10 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
   // Navigation bar
   @override
   Widget build(BuildContext context) {
+    final account = PenghuniDatabase.instance.currentAccount;
+    final accountName = account?['nama'] as String? ?? 'Daffa';
+    final accountEmail = account?['email'] as String? ?? 'daffa@gmail.com';
+
     return PencariScaffold(
       selectedIndex: 4,
       backgroundColor: background,
@@ -162,12 +211,12 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
                               child: Icon(Icons.person, size: 55, color: biru),
                             ),
                             const SizedBox(width: 16),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Daffa',
+                                    accountName,
                                     style: TextStyle(
                                       fontSize: 23,
                                       fontWeight: FontWeight.bold,
@@ -176,7 +225,7 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
                                   ),
                                   SizedBox(height: 5),
                                   Text(
-                                    'daffa@gmail.com',
+                                    accountEmail,
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Color(0xFF8291AF),
@@ -236,6 +285,55 @@ class _ProfilPencariKosanState extends State<ProfilPencariKosan> {
                   ),
 
                   const SizedBox(height: 20),
+
+                  if (account?['role'] == 'pencari') ...[
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFDCEAFF)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.apartment_rounded,
+                            color: Color(0xFF2879E8),
+                            size: 25,
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Punya kos?',
+                                  style: TextStyle(
+                                    color: Color(0xFF101F50),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'Upgrade akun untuk mengelola kos.',
+                                  style: TextStyle(
+                                    color: Color(0xFF8291AF),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: _upgradeAccount,
+                            child: const Text('Upgrade'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
 
                   // Menu Profil
                   Container(
