@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -14,8 +15,9 @@ class PenghuniDatabase {
     final dbPath = await getDatabasesPath();
     _database = await openDatabase(
       p.join(dbPath, 'kosanhub.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
+        await db.execute('CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1)');
         await db.execute('''
           CREATE TABLE penghuni (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,6 +27,17 @@ class PenghuniDatabase {
             status TEXT NOT NULL DEFAULT 'Aktif'
           )
         ''');
+        for (final kos in daftarKos) {
+          await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
+        }
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1)');
+          for (final kos in daftarKos) {
+            await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
+          }
+        }
       },
     );
     return _database!;
@@ -32,12 +45,13 @@ class PenghuniDatabase {
 
   Future<List<DataPenghuni>> getPenghuni({String? idKos}) async {
     final db = await database;
-    final rows = await db.query(
-      'penghuni',
-      where: idKos == null ? null : 'id_kos = ?',
-      whereArgs: idKos == null ? null : [idKos],
-      orderBy: 'nama COLLATE NOCASE',
-    );
+    // Ignore stale penghuni rows that point to a kos removed from the kos table.
+    final rows = await db.rawQuery('''
+      SELECT p.* FROM penghuni p
+      INNER JOIN kos k ON k.id = p.id_kos
+      ${idKos == null ? '' : 'WHERE p.id_kos = ?'}
+      ORDER BY p.nama COLLATE NOCASE
+    ''', idKos == null ? const [] : [idKos]);
     return rows.map((row) => DataPenghuni(
       id: row['id'] as int,
       nama: row['nama'] as String,
@@ -57,8 +71,27 @@ class PenghuniDatabase {
     });
   }
 
+  Future<List<DataKos>> getKos() async {
+    final rows = await (await database).query('kos', orderBy: 'rowid DESC');
+    return rows.map((row) => DataKos(id: row['id'] as String, nama: row['nama'] as String, alamat: row['alamat'] as String, jumlahKamar: row['jumlah_kamar'] as int, aktif: (row['aktif'] as int) == 1, warna: const [Color(0xFFB7D7F5), Color(0xFFE8F2FF)])).toList();
+  }
+
+  Future<void> tambahKos(DataKos kos) async {
+    await (await database).insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0});
+  }
+
   Future<void> hapusPenghuni(int id) async {
     final db = await database;
     await db.delete('penghuni', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateStatus(int id, String status) async {
+    final db = await database;
+    await db.update(
+      'penghuni',
+      {'status': status},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

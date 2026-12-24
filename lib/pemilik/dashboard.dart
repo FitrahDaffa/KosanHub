@@ -37,7 +37,7 @@ class _DashboardHome extends StatelessWidget {
         const SizedBox(height: 20),
         Row(
           children: [
-            Expanded(child: SummaryCard(title: 'Total Kos', value: '${jumlahKos()}')),
+            Expanded(child: FutureBuilder<List<DataKos>>(future: PenghuniDatabase.instance.getKos(), builder: (context, snapshot) => SummaryCard(title: 'Total Kos', value: '${snapshot.data?.length ?? jumlahKos()}'))),
             const SizedBox(width: 10),
             Expanded(child: SummaryCard(title: 'Total Kamar', value: '${jumlahKamar()}')),
           ],
@@ -46,13 +46,16 @@ class _DashboardHome extends StatelessWidget {
           children: [
             Expanded(child: FutureBuilder<List<DataPenghuni>>(
               future: PenghuniDatabase.instance.getPenghuni(),
-              builder: (context, snapshot) => SummaryCard(title: 'Kamar Terisi', value: '${snapshot.data?.map((e) => '${e.idKos}:${e.kamar}').toSet().length ?? 0}'),
+              builder: (context, snapshot) {
+                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
+                return SummaryCard(title: 'Kamar Terisi', value: '$occupied');
+              },
             )),
             const SizedBox(width: 10),
             Expanded(child: FutureBuilder<List<DataPenghuni>>(
               future: PenghuniDatabase.instance.getPenghuni(),
               builder: (context, snapshot) {
-                final occupied = snapshot.data?.map((e) => '${e.idKos}:${e.kamar}').toSet().length ?? 0;
+                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
                 return SummaryCard(title: 'Kamar Kosong', value: '${(jumlahKamar() - occupied).clamp(0, jumlahKamar())}');
               },
             )),

@@ -14,11 +14,20 @@ class Penghuni extends StatefulWidget {
 
 class _PenghuniState extends State<Penghuni> {
   late Future<List<DataPenghuni>> _data;
+  bool _kosLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _muatData();
+    _muatKos();
+  }
+
+  Future<void> _muatKos() async {
+    final kos = await PenghuniDatabase.instance.getKos();
+    if (!mounted) return;
+    if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); }
+    setState(() => _kosLoaded = true);
   }
 
   void _muatData() {
@@ -51,7 +60,7 @@ class _PenghuniState extends State<Penghuni> {
               ),
             );
           }
-          if (!snapshot.hasData)
+          if (!snapshot.hasData || !_kosLoaded)
             return const Center(child: CircularProgressIndicator());
           final penghuni = snapshot.data!;
           return RefreshIndicator(
@@ -88,6 +97,7 @@ class _PenghuniState extends State<Penghuni> {
                           .where((item) => item.idKos == kos.id)
                           .toList(),
                       onHapus: _hapus,
+                      onEditStatus: _editStatus,
                     ),
                   )
                 else if (penghuni.isEmpty)
@@ -99,7 +109,7 @@ class _PenghuniState extends State<Penghuni> {
                   )
                 else
                   ...penghuni.map(
-                    (item) => _BarisPenghuni(penghuni: item, onHapus: _hapus),
+                    (item) => _BarisPenghuni(penghuni: item, onHapus: _hapus, onEditStatus: _editStatus),
                   ),
               ],
             ),
@@ -115,11 +125,27 @@ class _PenghuniState extends State<Penghuni> {
     _segarkan();
   }
 
+  Future<void> _editStatus(DataPenghuni penghuni) async {
+    final status = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('Ubah status ${penghuni.nama}'),
+        children: ['Aktif', 'Cuti', 'Keluar'].map((value) => SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, value),
+          child: Text(value),
+        )).toList(),
+      ),
+    );
+    if (status != null && penghuni.id != null) {
+      await PenghuniDatabase.instance.updateStatus(penghuni.id!, status);
+      _segarkan();
+    }
+  }
+
   Future<void> _tampilkanForm() async {
     final namaController = TextEditingController();
     final kamarController = TextEditingController();
     var kosId = widget.idKos ?? daftarKos.first.id;
-    var status = 'Aktif';
     final formKey = GlobalKey<FormState>();
     final berhasil = await showDialog<bool>(
       context: context,
@@ -162,19 +188,6 @@ class _PenghuniState extends State<Penghuni> {
                       ? 'Nomor kamar wajib diisi'
                       : null,
                 ),
-                DropdownButtonFormField<String>(
-                  initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Status'),
-                  items: const ['Aktif', 'Cuti', 'Keluar']
-                      .map(
-                        (value) =>
-                            DropdownMenuItem(value: value, child: Text(value)),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => status = value);
-                  },
-                ),
               ],
             ),
           ),
@@ -200,7 +213,7 @@ class _PenghuniState extends State<Penghuni> {
           nama: namaController.text.trim(),
           idKos: kosId,
           kamar: kamarController.text.trim(),
-          status: status,
+          status: 'Aktif',
         ),
       );
       _segarkan();
@@ -214,11 +227,13 @@ class _BagianKos extends StatelessWidget {
   final DataKos kos;
   final List<DataPenghuni> penghuni;
   final ValueChanged<DataPenghuni> onHapus;
+  final ValueChanged<DataPenghuni> onEditStatus;
 
   const _BagianKos({
     required this.kos,
     required this.penghuni,
     required this.onHapus,
+    required this.onEditStatus,
   });
 
   @override
@@ -247,7 +262,7 @@ class _BagianKos extends StatelessWidget {
           const ListTile(title: Text('Belum ada penghuni.'))
         else
           ...penghuni.map(
-            (orang) => _BarisPenghuni(penghuni: orang, onHapus: onHapus),
+            (orang) => _BarisPenghuni(penghuni: orang, onHapus: onHapus, onEditStatus: onEditStatus),
           ),
       ],
     ),
@@ -257,8 +272,9 @@ class _BagianKos extends StatelessWidget {
 class _BarisPenghuni extends StatelessWidget {
   final DataPenghuni penghuni;
   final ValueChanged<DataPenghuni> onHapus;
+  final ValueChanged<DataPenghuni> onEditStatus;
 
-  const _BarisPenghuni({required this.penghuni, required this.onHapus});
+  const _BarisPenghuni({required this.penghuni, required this.onHapus, required this.onEditStatus});
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -276,6 +292,11 @@ class _BarisPenghuni extends StatelessWidget {
           style: TextStyle(
             color: penghuni.status == 'Aktif' ? Colors.green : Colors.orange,
           ),
+        ),
+        IconButton(
+          tooltip: 'Edit status penghuni',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => onEditStatus(penghuni),
         ),
         IconButton(
           tooltip: 'Hapus penghuni',

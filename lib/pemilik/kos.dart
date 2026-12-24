@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 import 'package:flutter_application_1/pemilik/penghuni.dart';
 import 'package:flutter_application_1/pemilik/widgets/kos_card.dart';
@@ -17,7 +18,15 @@ class Kos extends StatefulWidget {
 
 class _KosState extends State<Kos> {
   final _searchController = TextEditingController();
+  bool _loadingKos = true;
   String _query = '';
+
+  @override
+  void initState() { super.initState(); _loadKos(); }
+  Future<void> _loadKos() async {
+    try { final kos = await PenghuniDatabase.instance.getKos(); if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); } }
+    finally { if (mounted) setState(() => _loadingKos = false); }
+  }
 
   List<DataKos> get _filteredKos => daftarKos
       .where(
@@ -98,6 +107,8 @@ class _KosState extends State<Kos> {
               padding: EdgeInsets.symmetric(vertical: 36),
               child: Center(child: Text('Kos tidak ditemukan.')),
             )
+          else if (_loadingKos)
+            const Center(child: CircularProgressIndicator())
           else
             ..._filteredKos.map(
               (kos) => Padding(
@@ -122,8 +133,11 @@ class _KosState extends State<Kos> {
     showDialog<DataKos>(
       context: context,
       builder: (_) => const _AddKosDialog(),
-    ).then((kos) {
-      if (kos != null && mounted) setState(() => tambahKos(kos));
+    ).then((kos) async {
+      if (kos != null && mounted) {
+        await PenghuniDatabase.instance.tambahKos(kos);
+        setState(() => tambahKos(kos));
+      }
     });
   }
 
