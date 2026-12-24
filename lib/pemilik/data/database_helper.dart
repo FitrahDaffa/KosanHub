@@ -20,7 +20,7 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     _database = await openDatabase(
       p.join(dbPath, 'kosanhub.db'),
-      version: 5,
+      version: 7,
       onCreate: (db, version) async {
         await db.execute("CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'Aktif')");
         await db.execute('''
@@ -37,6 +37,8 @@ class DatabaseHelper {
         }
         await _createAccountsTable(db);
         await _createGroupMessagesTable(db);
+        await _createNotificationPreferencesTable(db);
+        await _createNotificationsTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -48,6 +50,8 @@ class DatabaseHelper {
         if (oldVersion < 3) await db.execute("ALTER TABLE kos ADD COLUMN status TEXT NOT NULL DEFAULT 'Aktif'");
         if (oldVersion < 4) await _createAccountsTable(db);
         if (oldVersion < 5) await _createGroupMessagesTable(db);
+        if (oldVersion < 6) await _createNotificationPreferencesTable(db);
+        if (oldVersion < 7) await _createNotificationsTable(db);
       },
     );
     return _database!;
@@ -76,6 +80,31 @@ class DatabaseHelper {
         sender TEXT NOT NULL,
         message TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+  }
+
+  Future<void> _createNotificationPreferencesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE notification_preferences (
+        account_id INTEGER NOT NULL,
+        preference_key TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        PRIMARY KEY (account_id, preference_key)
+      )
+    ''');
+  }
+
+  Future<void> _createNotificationsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER NOT NULL,
+        category TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        is_read INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }
@@ -203,6 +232,88 @@ class DatabaseHelper {
       'sender': sender,
       'message': message.trim(),
     });
+    await _addInAppNotification(
+      category: 'chat_grup',
+      title: 'Pesan grup terkirim',
+      body: '$sender: ${message.trim()}',
+    );
+  }
+
+  Future<Map<String, bool>> getNotificationPreferences(int accountId) async {
+    final rows = await (await database).query(
+      'notification_preferences',
+      columns: ['preference_key', 'enabled'],
+      where: 'account_id = ?',
+      whereArgs: [accountId],
+    );
+    return {
+      for (final row in rows)
+        row['preference_key'] as String: (row['enabled'] as int) == 1,
+    };
+  }
+
+  Future<void> setNotificationPreference({
+    required int accountId,
+    required String key,
+    required bool enabled,
+  }) async {
+    await (await database).insert(
+      'notification_preferences',
+      {
+        'account_id': accountId,
+        'preference_key': key,
+        'enabled': enabled ? 1 : 0,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<bool> _notificationEnabled(int accountId, String category) async {
+    final db = await database;
+    final rows = await db.query(
+      'notification_preferences',
+      columns: ['preference_key', 'enabled'],
+      where: 'account_id = ? AND preference_key IN (?, ?)',
+      whereArgs: [accountId, 'notifikasi_aktif', category],
+    );
+    for (final row in rows) {
+      if ((row['enabled'] as int) == 0) return false;
+    }
+    return true;
+  }
+
+  Future<void> _addInAppNotification({
+    required String category,
+    required String title,
+    required String body,
+  }) async {
+    final accountId = currentAccount?['id'] as int? ?? -1;
+    if (!await _notificationEnabled(accountId, category)) return;
+    await (await database).insert('notifications', {
+      'account_id': accountId,
+      'category': category,
+      'title': title,
+      'body': body,
+    });
+  }
+
+  Future<List<Map<String, Object?>>> getNotifications() async {
+    final accountId = currentAccount?['id'] as int? ?? -1;
+    return (await database).query(
+      'notifications',
+      where: 'account_id = ?',
+      whereArgs: [accountId],
+      orderBy: 'id DESC',
+    );
+  }
+
+  Future<void> markNotificationRead(int id) async {
+    await (await database).update(
+      'notifications',
+      {'is_read': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<DataPenghuni>> getPenghuni({String? idKos}) async {
@@ -231,6 +342,11 @@ class DatabaseHelper {
       'kamar': penghuni.kamar,
       'status': penghuni.status,
     });
+    await _addInAppNotification(
+      category: 'penghuni_baru',
+      title: 'Penghuni baru',
+      body: '${penghuni.nama} ditambahkan ke daftar penghuni.',
+    );
   }
 
   Future<List<DataKos>> getKos() async {
@@ -240,6 +356,11 @@ class DatabaseHelper {
 
   Future<void> tambahKos(DataKos kos) async {
     await (await database).insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0, 'status': kos.statusTampilan});
+    await _addInAppNotification(
+      category: 'perubahan_kos',
+      title: 'Kos ditambahkan',
+      body: '${kos.nama} berhasil ditambahkan.',
+    );
   }
 
   Future<void> updateKos(DataKos kos) async {
@@ -250,6 +371,11 @@ class DatabaseHelper {
       'aktif': kos.aktif ? 1 : 0,
       'status': kos.statusTampilan,
     }, where: 'id = ?', whereArgs: [kos.id]);
+    await _addInAppNotification(
+      category: 'perubahan_kos',
+      title: 'Data kos diperbarui',
+      body: 'Informasi ${kos.nama} berhasil diperbarui.',
+    );
   }
 
   Future<void> hapusPenghuni(int id) async {
