@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 import 'package:flutter_application_1/pemilik/penghuni.dart';
 import 'package:flutter_application_1/pemilik/widgets/kos_card.dart';
 import 'package:flutter_application_1/pemilik/widgets/tenant_summary.dart';
+import 'package:latlong2/latlong.dart';
 
 class Kos extends StatefulWidget {
   const Kos({super.key});
@@ -43,7 +46,7 @@ class _KosState extends State<Kos> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         children: [
-          const TenantSummary(),
+          TenantSummary(jumlahKosOverride: jumlahKos()),
           const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -116,58 +119,12 @@ class _KosState extends State<Kos> {
   }
 
   void _showAddKosDialog() {
-    showDialog<void>(
+    showDialog<DataKos>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tambah Kos'),
-        content: SizedBox(
-          width: 320,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    'lib/gambar demo/maps.png',
-                    height: 180,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 180,
-                      color: const Color(0xFFE5F0FF),
-                      alignment: Alignment.center,
-                      child: const Text('Gambar maps tidak dapat dimuat'),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const TextField(
-                  decoration: InputDecoration(labelText: 'Nama kos'),
-                ),
-                const TextField(
-                  decoration: InputDecoration(labelText: 'Alamat'),
-                ),
-                const TextField(
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Jumlah kamar'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tambah'),
-          ),
-        ],
-      ),
-    );
+      builder: (_) => const _AddKosDialog(),
+    ).then((kos) {
+      if (kos != null && mounted) setState(() => tambahKos(kos));
+    });
   }
 
   Widget _buildSearchField() {
@@ -189,6 +146,155 @@ class _KosState extends State<Kos> {
           borderSide: const BorderSide(color: Colors.blue),
         ),
       ),
+    );
+  }
+}
+
+class _AddKosDialog extends StatefulWidget {
+  const _AddKosDialog();
+
+  @override
+  State<_AddKosDialog> createState() => _AddKosDialogState();
+}
+
+class _AddKosDialogState extends State<_AddKosDialog> {
+  static const _initialPosition = LatLng(-6.9147, 107.6098);
+  final _mapController = MapController();
+  final _namaController = TextEditingController();
+  final _alamatController = TextEditingController();
+  final _jumlahKamarController = TextEditingController();
+  LatLng? _selectedPosition;
+  bool _isResolvingAddress = false;
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _alamatController.dispose();
+    _jumlahKamarController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _selectLocation(LatLng position) async {
+    setState(() {
+      _selectedPosition = position;
+      _isResolvingAddress = true;
+    });
+    try {
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+      if (!mounted) return;
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        final address = [
+          place.street,
+          place.subLocality,
+          place.locality,
+          place.subAdministrativeArea,
+          place.administrativeArea,
+        ].whereType<String>().map((part) => part.trim())
+            .where((part) => part.isNotEmpty).toSet().join(', ');
+        _alamatController.text = address.isEmpty
+            ? '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}'
+            : address;
+      } else {
+        _alamatController.text = '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
+      }
+    } catch (_) {
+      if (mounted) {
+        _alamatController.text = '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
+      }
+    } finally {
+      if (mounted) setState(() => _isResolvingAddress = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tambah Kos'),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  height: 180,
+                  child: FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: _initialPosition,
+                      initialZoom: 14,
+                      onTap: (_, position) => _selectLocation(position),
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.example.flutter_application_1',
+                      ),
+                      if (_selectedPosition != null)
+                        MarkerLayer(markers: [
+                          Marker(
+                            point: _selectedPosition!,
+                            width: 40,
+                            height: 40,
+                            child: const Icon(Icons.location_pin, color: Colors.pink, size: 40),
+                          ),
+                        ]),
+                      const RichAttributionWidget(
+                        attributions: [
+                          TextSourceAttribution('© OpenStreetMap contributors'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Ketuk peta untuk memilih lokasi kos', style: TextStyle(fontSize: 12, color: Colors.black54)),
+              ),
+              const SizedBox(height: 8),
+              TextField(controller: _namaController, decoration: const InputDecoration(labelText: 'Nama kos')),
+              TextField(
+                controller: _alamatController,
+                readOnly: false,
+                decoration: InputDecoration(
+                  labelText: 'Alamat',
+                  suffixIcon: _isResolvingAddress
+                      ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)))
+                      : null,
+                ),
+              ),
+              TextField(controller: _jumlahKamarController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Jumlah kamar')),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        ElevatedButton(
+          onPressed: () {
+            final nama = _namaController.text.trim();
+            final alamat = _alamatController.text.trim();
+            final kamar = int.tryParse(_jumlahKamarController.text.trim());
+            if (nama.isEmpty || alamat.isEmpty || kamar == null || kamar < 1) return;
+            Navigator.pop(context, DataKos(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              nama: nama,
+              alamat: alamat,
+              jumlahKamar: kamar,
+              warna: const [Color(0xFFB7D7F5), Color(0xFFE8F2FF)],
+            ));
+          },
+          child: const Text('Tambah'),
+        ),
+      ],
     );
   }
 }

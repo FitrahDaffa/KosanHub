@@ -3,7 +3,9 @@ import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 
 class TenantSummary extends StatelessWidget {
-  const TenantSummary({super.key});
+  final int? jumlahKosOverride;
+
+  const TenantSummary({super.key, this.jumlahKosOverride});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +57,7 @@ class TenantSummary extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'dari ${jumlahKos()} kos yang Anda kelola',
+                        'dari ${jumlahKosOverride ?? jumlahKos()} kos yang Anda kelola',
                         style: TextStyle(
                           color: Color(0xFF7187B2),
                           fontSize: 12,

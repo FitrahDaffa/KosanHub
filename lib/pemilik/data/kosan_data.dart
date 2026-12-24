@@ -34,7 +34,7 @@ class DataPenghuni {
   });
 }
 
-const daftarKos = <DataKos>[
+final daftarKos = <DataKos>[
   DataKos(
     id: 'melati',
     nama: 'Kos Melati',
@@ -65,6 +65,8 @@ const daftarKos = <DataKos>[
     warna: [Color(0xFFC9D5E7), Color(0xFFF0F4FA)],
   ),
 ];
+
+void tambahKos(DataKos kos) => daftarKos.insert(0, kos);
 
 DataKos? cariKos(String id) {
   for (final kos in daftarKos) {
