@@ -8,12 +8,18 @@ class KebijakanPrivasi extends StatelessWidget {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 4,
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Kebijakan & privasi'),
-        backgroundColor: const Color(0xFF2878E5),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
@@ -21,7 +27,7 @@ class KebijakanPrivasi extends StatelessWidget {
           Text(
             'Ringkasan privasi',
             style: TextStyle(
-              color: Color(0xFF17243A),
+              color: Color(0xFF101F50),
               fontSize: 21,
               fontWeight: FontWeight.w800,
             ),
@@ -29,7 +35,7 @@ class KebijakanPrivasi extends StatelessWidget {
           SizedBox(height: 5),
           Text(
             'Informasi tentang data yang digunakan KosanHub.',
-            style: TextStyle(color: Color(0xFF788397), fontSize: 12),
+            style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
           ),
           SizedBox(height: 14),
           _PrivacySection(
@@ -77,7 +83,7 @@ class _PrivacySection extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                color: Color(0xFF17243A),
+                color: Color(0xFF101F50),
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
@@ -86,7 +92,7 @@ class _PrivacySection extends StatelessWidget {
             Text(
               body,
               style: const TextStyle(
-                color: Color(0xFF65758B),
+                color: Color(0xFF8998B5),
                 fontSize: 12,
                 height: 1.5,
               ),

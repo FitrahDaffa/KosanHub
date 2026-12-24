@@ -12,10 +12,10 @@ import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 class Akun extends StatelessWidget {
   const Akun({super.key});
 
-  static const _blue = Color(0xFF2878E5);
-  static const _ink = Color(0xFF17243A);
-  static const _muted = Color(0xFF788397);
-  static const _canvas = Color(0xFFF5F6FA);
+  static const _blue = Color(0xFF2F80ED);
+  static const _ink = Color(0xFF101F50);
+  static const _muted = Color(0xFF8291AF);
+  static const _canvas = Color(0xFFF3F4F6);
 
   void _openAccountInfo(BuildContext context) {
     Navigator.push(
@@ -90,42 +90,43 @@ class Akun extends StatelessWidget {
       selectedIndex: 4,
       backgroundColor: _canvas,
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Akun'),
-        backgroundColor: _blue,
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
         titleTextStyle: const TextStyle(
           color: Colors.white,
-          fontSize: 19,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           const Text(
             'Profil pemilik',
             style: TextStyle(
               color: _ink,
-              fontSize: 21,
+              fontSize: 23,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Kelola informasi akun dan preferensi Anda.',
-            style: TextStyle(color: _muted, fontSize: 12),
+            style: TextStyle(color: _muted, fontSize: 13),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.all(17),
+            padding: const EdgeInsets.all(19),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2878E5), Color(0xFF4D91F0)],
+                colors: [Color(0xFF2F80ED), Color(0xFF438FF0)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x222878E5),
@@ -162,7 +163,7 @@ class Akun extends StatelessWidget {
                         accountName,
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 17,
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -282,7 +283,7 @@ class Akun extends StatelessWidget {
                 icon: Icons.privacy_tip_outlined,
                 title: 'Kebijakan & privasi',
                 subtitle: 'Informasi kebijakan penggunaan',
-                color: const Color(0xFF65758B),
+                color: const Color(0xFF8998B5),
                 showDivider: false,
                 onTap: () => _openPrivacy(context),
               ),
@@ -331,7 +332,7 @@ class _SectionHeading extends StatelessWidget {
       title,
       style: const TextStyle(
         color: Akun._ink,
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w800,
       ),
     );
@@ -362,7 +363,7 @@ class _AccountStat extends StatelessWidget {
             value,
             style: const TextStyle(
               color: Akun._ink,
-              fontSize: 16,
+              fontSize: 17,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -397,7 +398,7 @@ class _AccountMenuCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE8EDF5)),
       ),
       child: Column(children: children),
@@ -428,7 +429,7 @@ class _AccountMenuItem extends StatelessWidget {
       children: [
         ListTile(
           onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           leading: Container(
             width: 38,
             height: 38,
@@ -442,13 +443,13 @@ class _AccountMenuItem extends StatelessWidget {
             title,
             style: const TextStyle(
               color: Akun._ink,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
           subtitle: Text(
             subtitle,
-            style: const TextStyle(color: Akun._muted, fontSize: 10),
+            style: const TextStyle(color: Akun._muted, fontSize: 11),
           ),
           trailing: const Icon(
             Icons.chevron_right_rounded,

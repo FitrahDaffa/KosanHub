@@ -41,13 +41,20 @@ class _PenghuniState extends State<Penghuni> {
     final kosDipilih = widget.idKos == null ? null : cariKos(widget.idKos!);
     return PemilikScaffold(
       selectedIndex: 3,
-      backgroundColor: const Color(0xFFF3F7FF),
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: Text(
-          kosDipilih == null ? 'Penghuni' : 'Penghuni ${kosDipilih.nama}',
+          kosDipilih == null ? 'Penghuni' : kosDipilih.nama,
         ),
-        backgroundColor: Colors.blue,
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
+        elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: FutureBuilder<List<DataPenghuni>>(
         future: _data,
@@ -64,32 +71,87 @@ class _PenghuniState extends State<Penghuni> {
             return const Center(child: CircularProgressIndicator());
           }
           final penghuni = snapshot.data!;
+          final aktif = penghuni.where((item) => item.status == 'Aktif').length;
+          final cuti = penghuni.where((item) => item.status == 'Cuti').length;
+          final keluar = penghuni.where((item) => item.status == 'Keluar').length;
           return RefreshIndicator(
             onRefresh: () async => _segarkan(),
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 26),
               children: [
                 Row(
                   children: [
                     const Expanded(
                       child: Text(
-                        'Daftar Penghuni',
+                        'Kelola penghuni',
                         style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF101F50),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                     FilledButton.icon(
                       onPressed: _tampilkanForm,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
                       label: const Text('Tambah'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF2F80ED),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                const Text('Data tersimpan di database perangkat.'),
-                const SizedBox(height: 16),
+                const SizedBox(height: 4),
+                Text(
+                  kosDipilih == null
+                      ? 'Pantau status penghuni di semua kos.'
+                      : 'Penghuni di ${kosDipilih.nama}.',
+                  style: const TextStyle(
+                    color: Color(0xFF8291AF),
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PenghuniStat(
+                        label: 'Aktif',
+                        value: '$aktif',
+                        color: const Color(0xFF19A878),
+                        icon: Icons.check_circle_outline_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _PenghuniStat(
+                        label: 'Cuti',
+                        value: '$cuti',
+                        color: const Color(0xFFE7A33E),
+                        icon: Icons.pause_circle_outline_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _PenghuniStat(
+                        label: 'Keluar',
+                        value: '$keluar',
+                        color: const Color(0xFFE15D66),
+                        icon: Icons.logout_rounded,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 15),
                 if (widget.idKos == null)
                   ...daftarKos.map(
                     (kos) => _BagianKos(
@@ -262,32 +324,78 @@ class _BagianKos extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 14),
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE3EAF2)),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          padding: const EdgeInsets.fromLTRB(14, 13, 12, 10),
           child: Row(
             children: [
-              const Icon(Icons.apartment, color: Colors.blue),
-              const SizedBox(width: 8),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF2FF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.apartment_rounded,
+                  color: Color(0xFF2F80ED),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   kos.nama,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Color(0xFF101F50),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-              Text('${penghuni.length} orang'),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5FA),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${penghuni.length} penghuni',
+                  style: const TextStyle(
+                    color: Color(0xFF8998B5),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
+        const Divider(height: 1, indent: 14, endIndent: 14),
         if (penghuni.isEmpty)
-          const ListTile(title: Text('Belum ada penghuni.'))
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 17),
+            child: Text(
+              'Belum ada penghuni di kos ini.',
+              style: TextStyle(color: Color(0xFF8291AF), fontSize: 12),
+            ),
+          )
         else
           ...penghuni.map(
-            (orang) => _BarisPenghuni(penghuni: orang, onHapus: onHapus, onEditStatus: onEditStatus),
+            (orang) => _BarisPenghuni(
+              penghuni: orang,
+              onHapus: onHapus,
+              onEditStatus: onEditStatus,
+            ),
           ),
       ],
     ),
@@ -302,33 +410,117 @@ class _BarisPenghuni extends StatelessWidget {
   const _BarisPenghuni({required this.penghuni, required this.onHapus, required this.onEditStatus});
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: const CircleAvatar(
-      backgroundColor: Color(0xFFE7F0FF),
-      child: Icon(Icons.person, color: Colors.blue),
-    ),
-    title: Text(penghuni.nama),
-    subtitle: Text('Kamar ${penghuni.kamar}'),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          penghuni.status,
-          style: TextStyle(
-            color: penghuni.status == 'Aktif' ? Colors.green : Colors.orange,
+  Widget build(BuildContext context) {
+    final statusColor = penghuni.status == 'Aktif'
+        ? const Color(0xFF138A60)
+        : penghuni.status == 'Cuti'
+            ? const Color(0xFFB97911)
+            : const Color(0xFFC44A53);
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      leading: CircleAvatar(
+        radius: 20,
+        backgroundColor: statusColor.withValues(alpha: 0.1),
+        child: Icon(Icons.person_rounded, color: statusColor, size: 20),
+      ),
+      title: Text(
+        penghuni.nama,
+        style: const TextStyle(
+          color: Color(0xFF101F50),
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
+      ),
+      subtitle: Text(
+        'Kamar ${penghuni.kamar}',
+        style: const TextStyle(color: Color(0xFF8291AF), fontSize: 11),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              penghuni.status,
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-        IconButton(
-          tooltip: 'Edit status penghuni',
-          icon: const Icon(Icons.edit_outlined),
-          onPressed: () => onEditStatus(penghuni),
-        ),
-        IconButton(
-          tooltip: 'Hapus penghuni',
-          icon: const Icon(Icons.delete_outline),
-          onPressed: () => onHapus(penghuni),
-        ),
-      ],
-    ),
-  );
+          PopupMenuButton<String>(
+            tooltip: 'Opsi penghuni',
+            icon: const Icon(Icons.more_vert_rounded, size: 20),
+            onSelected: (value) {
+              if (value == 'status') onEditStatus(penghuni);
+              if (value == 'hapus') onHapus(penghuni);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'status', child: Text('Ubah status')),
+              PopupMenuItem(value: 'hapus', child: Text('Hapus penghuni')),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PenghuniStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  final IconData icon;
+
+  const _PenghuniStat({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFFE3EAF2)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 17),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: Color(0xFF101F50),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Color(0xFF8291AF),
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

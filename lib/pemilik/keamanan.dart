@@ -10,9 +10,9 @@ class Keamanan extends StatefulWidget {
 }
 
 class _KeamananState extends State<Keamanan> {
-  static const _blue = Color(0xFF2878E5);
-  static const _ink = Color(0xFF17243A);
-  static const _muted = Color(0xFF788397);
+  static const _blue = Color(0xFF2F80ED);
+  static const _ink = Color(0xFF101F50);
+  static const _muted = Color(0xFF8291AF);
 
   final _formKey = GlobalKey<FormState>();
   final _currentPassword = TextEditingController();
@@ -75,12 +75,18 @@ class _KeamananState extends State<Keamanan> {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 4,
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Keamanan'),
-        backgroundColor: _blue,
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),

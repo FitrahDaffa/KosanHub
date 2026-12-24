@@ -6,18 +6,25 @@ import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 class ChatGrup extends StatelessWidget {
   const ChatGrup({super.key});
 
-  static const _blue = Color(0xFF2878E5);
+  static const _blue = Color(0xFF2F80ED);
+  static const _ink = Color(0xFF101F50);
 
   @override
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 2,
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
+        toolbarHeight: 62,
         title: const Text('Chat Grup'),
-        backgroundColor: _blue,
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: FutureBuilder<List<DataKos>>(
         future: DatabaseHelper.instance.getKos(),
@@ -35,22 +42,46 @@ class ChatGrup extends StatelessWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 26),
             children: [
-              const Text(
-                'Grup penghuni',
-                style: TextStyle(
-                  color: Color(0xFF17243A),
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF2FF),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFD7E6FF)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.forum_rounded, color: _blue, size: 25),
+                    SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Komunikasi penghuni',
+                            style: TextStyle(
+                              color: _ink,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Pilih kos untuk membuka ruang chat grup.',
+                            style: TextStyle(
+                              color: Color(0xFF8998B5),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 5),
-              const Text(
-                'Pilih kos untuk membuka percakapan grupnya.',
-                style: TextStyle(color: Color(0xFF788397), fontSize: 12),
-              ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 15),
               for (final item in kos)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -97,7 +128,7 @@ class _KosGroupTile extends StatelessWidget {
             title: Text(
               kos.nama,
               style: const TextStyle(
-                color: Color(0xFF17243A),
+                color: Color(0xFF101F50),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -190,8 +221,9 @@ class _PercakapanGrupState extends State<PercakapanGrup> {
   Widget build(BuildContext context) {
     return PemilikScaffold(
       selectedIndex: 2,
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: const Color(0xFFF3F6FA),
       appBar: AppBar(
+        toolbarHeight: 64,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -199,9 +231,14 @@ class _PercakapanGrupState extends State<PercakapanGrup> {
             const Text('Grup penghuni', style: TextStyle(fontSize: 11)),
           ],
         ),
-        backgroundColor: const Color(0xFF2878E5),
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       body: Column(
         children: [
@@ -239,8 +276,15 @@ class _PercakapanGrupState extends State<PercakapanGrup> {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2878E5),
-                          borderRadius: BorderRadius.circular(14),
+                          color: const Color(0xFF2F80ED),
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1A18314F),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -7,10 +7,10 @@ import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 class Dashboard extends StatelessWidget {
   const Dashboard({super.key});
 
-  static const _ink = Color(0xFF17243A);
-  static const _muted = Color(0xFF788397);
-  static const _blue = Color(0xFF2878E5);
-  static const _canvas = Color(0xFFF5F6FA);
+  static const _ink = Color(0xFF101F50);
+  static const _muted = Color(0xFF8291AF);
+  static const _blue = Color(0xFF2F80ED);
+  static const _canvas = Color(0xFFF3F4F6);
 
   void _openRoute(BuildContext context, String route) {
     Navigator.pushReplacementNamed(context, route);
@@ -27,6 +27,9 @@ class Dashboard extends StatelessWidget {
     return FutureBuilder<List<DataKos>>(
       future: DatabaseHelper.instance.getKos(),
       builder: (context, kosSnapshot) {
+        final accountName =
+            DatabaseHelper.instance.currentAccount?['nama'] as String? ??
+                'Pemilik';
         final kos = kosSnapshot.data ?? daftarKos;
         final kamar = kos.fold<int>(0, (total, item) => total + item.jumlahKamar);
         return FutureBuilder<List<DataPenghuni>>(
@@ -44,14 +47,14 @@ class Dashboard extends StatelessWidget {
       selectedIndex: 0,
       backgroundColor: _canvas,
       appBar: AppBar(
-        toolbarHeight: 48,
+        toolbarHeight: 62,
         title: const Text('KosanHub'),
-        backgroundColor: _blue,
+        backgroundColor: const Color(0xFF2F80ED),
         foregroundColor: Colors.white,
         elevation: 0,
         titleTextStyle: const TextStyle(
           color: Colors.white,
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
         actions: [
@@ -63,7 +66,7 @@ class Dashboard extends StatelessWidget {
                 builder: (_) => const NotifikasiPemilik(selectedIndex: 0),
               ),
             ),
-            icon: const Icon(Icons.notifications_none_rounded, size: 21),
+            icon: const Icon(Icons.notifications_outlined, size: 22),
           ),
           const SizedBox(width: 4),
         ],
@@ -72,22 +75,34 @@ class Dashboard extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 23),
-            decoration: const BoxDecoration(
-              color: _blue,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2F80ED), Color(0xFF2F80ED)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x222467D5),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Halo, Pemilik! 👋',
+                            'Halo, $accountName',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 20,
@@ -106,13 +121,17 @@ class Dashboard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.person_rounded, color: _blue),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                     ),
                   ],
                 ),
@@ -152,35 +171,33 @@ class Dashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 2.35,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    Expanded(
-                      child: _CategoryShortcut(
-                        title: 'Akun',
-                        icon: Icons.person_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/akun'),
-                      ),
+                    _CategoryShortcut(
+                      title: 'Kelola akun',
+                      icon: Icons.person_rounded,
+                      onTap: () => _openRoute(context, '/pemilik/akun'),
                     ),
-                    Expanded(
-                      child: _CategoryShortcut(
-                        title: 'Kamar',
-                        icon: Icons.bed_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/kos'),
-                      ),
+                    _CategoryShortcut(
+                      title: 'Data kamar',
+                      icon: Icons.bed_rounded,
+                      onTap: () => _openRoute(context, '/pemilik/kos'),
                     ),
-                    Expanded(
-                      child: _CategoryShortcut(
-                        title: 'Chat Grup',
-                        icon: Icons.groups_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/chat'),
-                      ),
+                    _CategoryShortcut(
+                      title: 'Chat grup',
+                      icon: Icons.groups_rounded,
+                      onTap: () => _openRoute(context, '/pemilik/chat'),
                     ),
-                    Expanded(
-                      child: _CategoryShortcut(
-                        title: 'Penghuni',
-                        icon: Icons.people_alt_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/penghuni'),
-                      ),
+                    _CategoryShortcut(
+                      title: 'Penghuni',
+                      icon: Icons.people_alt_rounded,
+                      onTap: () => _openRoute(context, '/pemilik/penghuni'),
                     ),
                   ],
                 ),
@@ -262,44 +279,39 @@ class Dashboard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 9),
-                Row(
+                GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 1.95,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    Expanded(
-                      child: _CompactStat(
-                        title: 'Total kos',
-                        value: '${kos.length}',
-                        icon: Icons.apartment_rounded,
-                        color: const Color(0xFF3979E8),
-                      ),
+                    _CompactStat(
+                      title: 'Total kos',
+                      value: '${kos.length}',
+                      icon: Icons.apartment_rounded,
+                      color: const Color(0xFF3979E8),
                     ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _CompactStat(
-                        title: 'Kamar',
-                        value: '$kamar',
-                        icon: Icons.door_front_door_rounded,
-                        color: const Color(0xFF18A77A),
-                      ),
+                    _CompactStat(
+                      title: 'Total kamar',
+                      value: '$kamar',
+                      icon: Icons.door_front_door_rounded,
+                      color: const Color(0xFF18A77A),
                     ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _CompactStat(
-                        title: 'Terisi',
-                        value: '$terisi',
-                        detail: '$persentaseTerisi%',
-                        icon: Icons.people_alt_rounded,
-                        color: const Color(0xFF2878E5),
-                      ),
+                    _CompactStat(
+                      title: 'Kamar terisi',
+                      value: '$terisi',
+                      detail: '$persentaseTerisi%',
+                      icon: Icons.people_alt_rounded,
+                      color: const Color(0xFF2F80ED),
                     ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _CompactStat(
-                        title: 'Kosong',
-                        value: '${(kamar - terisi).clamp(0, kamar)}',
-                        detail: '${100 - persentaseTerisi}%',
-                        icon: Icons.bed_outlined,
-                        color: const Color(0xFF8A5BE8),
-                      ),
+                    _CompactStat(
+                      title: 'Kamar kosong',
+                      value: '${(kamar - terisi).clamp(0, kamar)}',
+                      detail: '${100 - persentaseTerisi}%',
+                      icon: Icons.bed_outlined,
+                      color: const Color(0xFF8A5BE8),
                     ),
                   ],
                 ),
@@ -350,7 +362,7 @@ class Dashboard extends StatelessWidget {
                         title: 'Pembayaran Kamar A1',
                         subtitle: 'Budi Santoso · 2 jam lalu',
                         trailing: 'Rp 750.000',
-                        color: Color(0xFF2878E5),
+                        color: Color(0xFF2F80ED),
                       ),
                       Divider(height: 1, indent: 13, endIndent: 13),
                       _ActivityTile(
@@ -391,25 +403,44 @@ class _CategoryShortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(17),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Column(
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: const Color(0xFFE4EAF2)),
+          ),
+          child: Row(
             children: [
-              Icon(icon, color: Dashboard._blue, size: 20),
-              const SizedBox(height: 5),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Dashboard._muted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
+              Container(
+                width: 39,
+                height: 39,
+                decoration: BoxDecoration(
+                  color: Dashboard._blue.withValues(alpha: 0.09),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: Icon(icon, color: Dashboard._blue, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Dashboard._ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Dashboard._muted,
+                size: 17,
               ),
             ],
           ),
@@ -437,51 +468,68 @@ class _CompactStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 78),
-      padding: const EdgeInsets.fromLTRB(8, 8, 6, 7),
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFE8EDF5)),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFE4EAF2)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Dashboard._muted, fontSize: 10),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(height: 1),
-          Row(
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Dashboard._ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              if (detail != null) ...[
-                const SizedBox(width: 2),
-                Flexible(
-                  child: Text(
-                    '($detail)',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w700,
-                    ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Dashboard._muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        value,
+                        style: const TextStyle(
+                          color: Dashboard._ink,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (detail != null) ...[
+                      const SizedBox(width: 5),
+                      Text(
+                        detail!,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ],
-            ],
+            ),
           ),
         ],
       ),
