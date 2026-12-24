@@ -60,8 +60,9 @@ class _PenghuniState extends State<Penghuni> {
               ),
             );
           }
-          if (!snapshot.hasData || !_kosLoaded)
+          if (!snapshot.hasData || !_kosLoaded) {
             return const Center(child: CircularProgressIndicator());
+          }
           final penghuni = snapshot.data!;
           return RefreshIndicator(
             onRefresh: () async => _segarkan(),
@@ -176,8 +177,9 @@ class _PenghuniState extends State<Penghuni> {
                       .toList(),
                   onChanged: widget.idKos == null
                       ? (value) {
-                          if (value != null)
+                          if (value != null) {
                             setDialogState(() => kosId = value);
+                          }
                         }
                       : null,
                 ),
@@ -198,8 +200,9 @@ class _PenghuniState extends State<Penghuni> {
             ),
             FilledButton(
               onPressed: () {
-                if (formKey.currentState!.validate())
+                if (formKey.currentState!.validate()) {
                   Navigator.pop(dialogContext, true);
+                }
               },
               child: const Text('Simpan'),
             ),

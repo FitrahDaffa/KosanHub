@@ -167,7 +167,7 @@ class _LoginState extends State<Login> {
                     context,
                     MaterialPageRoute(builder: (context) => const Daftar()),
                   );
-                  if (created == true && mounted) {
+                  if (created == true && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Akun tersimpan. Silakan masuk.'),
