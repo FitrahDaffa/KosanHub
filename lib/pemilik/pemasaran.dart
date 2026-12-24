@@ -54,7 +54,7 @@ class Pemasaran extends StatelessWidget {
                 ),
               ),
               trailing: ElevatedButton(
-                onPressed: () {},
+                onPressed: () => _showTambahPromosiDialog(context),
                 child: const Text('Tambah'),
               ),
             ),
@@ -93,6 +93,69 @@ class Pemasaran extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showTambahPromosiDialog(BuildContext context) {
+  var idKosDipilih = daftarKos.first.id;
+  var anggaranDipilih = 50000;
+  showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Tambah Promosi'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              value: idKosDipilih,
+              decoration: const InputDecoration(labelText: 'Pilih kos'),
+              items: daftarKos
+                  .map(
+                    (kos) => DropdownMenuItem(
+                      value: kos.id,
+                      child: Text(kos.nama),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setDialogState(() => idKosDipilih = value);
+                }
+              },
+            ),
+            const TextField(
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Durasi promosi (hari)'),
+            ),
+            DropdownButtonFormField<int>(
+              value: anggaranDipilih,
+              decoration: const InputDecoration(labelText: 'Anggaran'),
+              items: const [
+                DropdownMenuItem(value: 50000, child: Text('Rp50.000')),
+                DropdownMenuItem(value: 100000, child: Text('Rp100.000')),
+                DropdownMenuItem(value: 200000, child: Text('Rp200.000')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setDialogState(() => anggaranDipilih = value);
+                }
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Statistik extends StatelessWidget {

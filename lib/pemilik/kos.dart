@@ -154,6 +154,32 @@ class _KosState extends State<Kos> {
     setState(() {});
   }
 
+  InputDecoration _kosInputDecoration(
+    String label,
+    IconData icon, {
+    String? hint,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon, size: 19, color: const Color(0xFF748AB4)),
+      filled: true,
+      fillColor: Colors.white,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+      labelStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+      hintStyle: const TextStyle(color: Color(0xFFA0A9B8), fontSize: 11),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF2878E5), width: 1.4),
+      ),
+    );
+  }
+
   Widget _buildSearchField() {
     return TextField(
       controller: _searchController,
