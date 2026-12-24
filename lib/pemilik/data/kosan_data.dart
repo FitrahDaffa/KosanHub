@@ -19,12 +19,14 @@ class DataKos {
 }
 
 class DataPenghuni {
+  final int? id;
   final String nama;
   final String idKos;
   final String kamar;
   final String status;
 
   const DataPenghuni({
+    this.id,
     required this.nama,
     required this.idKos,
     required this.kamar,
@@ -64,21 +66,6 @@ const daftarKos = <DataKos>[
   ),
 ];
 
-const daftarPenghuni = <DataPenghuni>[
-  DataPenghuni(nama: 'Budi Santoso', idKos: 'melati', kamar: 'A1'),
-  DataPenghuni(nama: 'Siti Nurhaliza', idKos: 'harapan', kamar: 'B3'),
-  DataPenghuni(nama: 'Andi Pratama', idKos: 'melati', kamar: 'A2'),
-  DataPenghuni(nama: 'Rina Puspita', idKos: 'melati', kamar: 'A3'),
-  DataPenghuni(nama: 'Fajar Ramadhan', idKos: 'melati', kamar: 'A4'),
-  DataPenghuni(nama: 'Dewi Anggraini', idKos: 'harapan', kamar: 'B1'),
-  DataPenghuni(nama: 'Rizky Maulana', idKos: 'harapan', kamar: 'B2'),
-  DataPenghuni(nama: 'Nadia Putri', idKos: 'harapan', kamar: 'B4'),
-  DataPenghuni(nama: 'Yoga Pratama', idKos: 'sinar_baru', kamar: 'C2'),
-  DataPenghuni(nama: 'Maya Lestari', idKos: 'sinar_baru', kamar: 'C3'),
-  DataPenghuni(nama: 'Dimas Saputra', idKos: 'cemara', kamar: 'A2'),
-  DataPenghuni(nama: 'Intan Permata', idKos: 'cemara', kamar: 'A3'),
-];
-
 DataKos? cariKos(String id) {
   for (final kos in daftarKos) {
     if (kos.id == id) return kos;
@@ -86,20 +73,6 @@ DataKos? cariKos(String id) {
   return null;
 }
 
-List<DataPenghuni> penghuniUntukKos(String idKos) =>
-    daftarPenghuni.where((penghuni) => penghuni.idKos == idKos).toList();
-
-int jumlahPenghuniKos(String idKos) => penghuniUntukKos(idKos).length;
 int jumlahKos() => daftarKos.length;
 int jumlahKamar() => daftarKos.fold(0, (total, kos) => total + kos.jumlahKamar);
-int jumlahPenghuni() => daftarPenghuni.length;
 int jumlahPromosiAktif() => daftarKos.where((kos) => kos.aktif).length;
-int jumlahPenghuniStatus(String status) =>
-    daftarPenghuni.where((penghuni) => penghuni.status == status).length;
-
-int jumlahKamarTerisi() => daftarPenghuni
-    .map((penghuni) => '${penghuni.idKos}:${penghuni.kamar}')
-    .toSet()
-    .length;
-
-int jumlahKamarKosong() => jumlahKamar() - jumlahKamarTerisi();

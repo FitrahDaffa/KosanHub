@@ -1,114 +1,181 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
+import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
-class Penghuni extends StatelessWidget {
+class Penghuni extends StatefulWidget {
   final String? idKos;
 
   const Penghuni({super.key, this.idKos});
 
   @override
-  Widget build(BuildContext context) {
-    final kosDipilih = idKos == null ? null : cariKos(idKos!);
-    final dataPenghuni = idKos == null ? daftarPenghuni : penghuniUntukKos(idKos!);
+  State<Penghuni> createState() => _PenghuniState();
+}
 
+class _PenghuniState extends State<Penghuni> {
+  late Future<List<DataPenghuni>> _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatData();
+  }
+
+  void _muatData() {
+    _data = PenghuniDatabase.instance.getPenghuni(idKos: widget.idKos);
+  }
+
+  void _segarkan() => setState(_muatData);
+
+  @override
+  Widget build(BuildContext context) {
+    final kosDipilih = widget.idKos == null ? null : cariKos(widget.idKos!);
     return PemilikScaffold(
       selectedIndex: 3,
       backgroundColor: const Color(0xFFF3F7FF),
       appBar: AppBar(
-        title: Text(
-          kosDipilih == null ? 'Penghuni' : 'Penghuni ${kosDipilih.nama}',
-        ),
+        title: Text(kosDipilih == null ? 'Penghuni' : 'Penghuni ${kosDipilih.nama}'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'Daftar Penghuni',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          const Text('Informasi penghuni kos Anda.'),
-          const SizedBox(height: 16),
-          if (idKos == null)
-            ...daftarKos.map((kos) {
-              final penghuniKos = penghuniUntukKos(kos.id);
-              return _BagianKos(kos: kos, penghuni: penghuniKos);
-            })
-          else if (dataPenghuni.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: Text('Belum ada penghuni di kos ini.')),
+      body: FutureBuilder<List<DataPenghuni>>(
+        future: _data,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('Data penghuni gagal dimuat: ${snapshot.error}'),
+            ));
+          }
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          final penghuni = snapshot.data!;
+          return RefreshIndicator(
+            onRefresh: () async => _segarkan(),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Row(children: [
+                  const Expanded(child: Text('Daftar Penghuni', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold))),
+                  FilledButton.icon(onPressed: _tampilkanForm, icon: const Icon(Icons.add), label: const Text('Tambah')),
+                ]),
+                const SizedBox(height: 6),
+                const Text('Data tersimpan di database perangkat.'),
+                const SizedBox(height: 16),
+                if (widget.idKos == null)
+                  ...daftarKos.map((kos) => _BagianKos(
+                    kos: kos,
+                    penghuni: penghuni.where((item) => item.idKos == kos.id).toList(),
+                    onHapus: _hapus,
+                  ))
+                else if (penghuni.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: Text('Belum ada penghuni di kos ini.')),
+                  )
+                else
+                  ...penghuni.map((item) => _BarisPenghuni(penghuni: item, onHapus: _hapus)),
+              ],
             ),
-          if (idKos != null)
-            ...dataPenghuni.map((penghuni) => _BarisPenghuni(penghuni: penghuni)),
-        ],
+          );
+        },
       ),
     );
+  }
+
+  Future<void> _hapus(DataPenghuni penghuni) async {
+    if (penghuni.id == null) return;
+    await PenghuniDatabase.instance.hapusPenghuni(penghuni.id!);
+    _segarkan();
+  }
+
+  Future<void> _tampilkanForm() async {
+    final namaController = TextEditingController();
+    final kamarController = TextEditingController();
+    var kosId = widget.idKos ?? daftarKos.first.id;
+    var status = 'Aktif';
+    final formKey = GlobalKey<FormState>();
+    final berhasil = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Tambah Penghuni'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextFormField(controller: namaController, decoration: const InputDecoration(labelText: 'Nama penghuni'), validator: (v) => v == null || v.trim().isEmpty ? 'Nama wajib diisi' : null),
+            DropdownButtonFormField<String>(
+              value: kosId,
+              decoration: const InputDecoration(labelText: 'Kos'),
+              items: daftarKos.map((kos) => DropdownMenuItem(value: kos.id, child: Text(kos.nama))).toList(),
+              onChanged: widget.idKos == null ? (value) { if (value != null) setDialogState(() => kosId = value); } : null,
+            ),
+            TextFormField(controller: kamarController, decoration: const InputDecoration(labelText: 'Nomor kamar'), validator: (v) => v == null || v.trim().isEmpty ? 'Nomor kamar wajib diisi' : null),
+            DropdownButtonFormField<String>(
+              value: status,
+              decoration: const InputDecoration(labelText: 'Status'),
+              items: const ['Aktif', 'Cuti', 'Keluar'].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => status = value); },
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          FilledButton(onPressed: () {
+            if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+          }, child: const Text('Simpan')),
+        ],
+      )),
+    );
+    if (berhasil == true) {
+      await PenghuniDatabase.instance.tambahPenghuni(DataPenghuni(
+        nama: namaController.text.trim(), idKos: kosId,
+        kamar: kamarController.text.trim(), status: status,
+      ));
+      _segarkan();
+    }
+    namaController.dispose();
+    kamarController.dispose();
   }
 }
 
 class _BagianKos extends StatelessWidget {
   final DataKos kos;
   final List<DataPenghuni> penghuni;
+  final ValueChanged<DataPenghuni> onHapus;
 
-  const _BagianKos({required this.kos, required this.penghuni});
+  const _BagianKos({required this.kos, required this.penghuni, required this.onHapus});
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: Row(
-              children: [
-                const Icon(Icons.apartment, color: Colors.blue),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    kos.nama,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Text('${penghuni.length} orang'),
-              ],
-            ),
-          ),
-          if (penghuni.isEmpty)
-            const ListTile(title: Text('Belum ada penghuni.'))
-          else
-            ...penghuni.map((orang) => _BarisPenghuni(penghuni: orang)),
-        ],
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 14),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Row(children: [
+          const Icon(Icons.apartment, color: Colors.blue), const SizedBox(width: 8),
+          Expanded(child: Text(kos.nama, style: const TextStyle(fontWeight: FontWeight.bold))),
+          Text('${penghuni.length} orang'),
+        ]),
       ),
-    );
-  }
+      if (penghuni.isEmpty) const ListTile(title: Text('Belum ada penghuni.'))
+      else ...penghuni.map((orang) => _BarisPenghuni(penghuni: orang, onHapus: onHapus)),
+    ]),
+  );
 }
 
 class _BarisPenghuni extends StatelessWidget {
   final DataPenghuni penghuni;
+  final ValueChanged<DataPenghuni> onHapus;
 
-  const _BarisPenghuni({required this.penghuni});
+  const _BarisPenghuni({required this.penghuni, required this.onHapus});
 
   @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: const CircleAvatar(
-        backgroundColor: Color(0xFFE7F0FF),
-        child: Icon(Icons.person, color: Colors.blue),
-      ),
-      title: Text(penghuni.nama),
-      subtitle: Text('Kamar ${penghuni.kamar}'),
-      trailing: Text(
-        penghuni.status,
-        style: TextStyle(
-          color: penghuni.status == 'Aktif' ? Colors.green : Colors.orange,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ListTile(
+    leading: const CircleAvatar(backgroundColor: Color(0xFFE7F0FF), child: Icon(Icons.person, color: Colors.blue)),
+    title: Text(penghuni.nama),
+    subtitle: Text('Kamar ${penghuni.kamar}'),
+    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(penghuni.status, style: TextStyle(color: penghuni.status == 'Aktif' ? Colors.green : Colors.orange)),
+      IconButton(tooltip: 'Hapus penghuni', icon: const Icon(Icons.delete_outline), onPressed: () => onHapus(penghuni)),
+    ]),
+  );
 }
