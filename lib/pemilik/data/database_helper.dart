@@ -1,21 +1,26 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'kosan_data.dart';
 
-class PenghuniDatabase {
-  PenghuniDatabase._();
+class DatabaseHelper {
+  DatabaseHelper._();
 
-  static final PenghuniDatabase instance = PenghuniDatabase._();
+  static final DatabaseHelper instance = DatabaseHelper._();
   Database? _database;
+  Map<String, Object?>? currentAccount;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
     final dbPath = await getDatabasesPath();
     _database = await openDatabase(
       p.join(dbPath, 'kosanhub.db'),
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute("CREATE TABLE kos (id TEXT PRIMARY KEY, nama TEXT NOT NULL, alamat TEXT NOT NULL, jumlah_kamar INTEGER NOT NULL, aktif INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'Aktif')");
         await db.execute('''
@@ -30,6 +35,7 @@ class PenghuniDatabase {
         for (final kos in daftarKos) {
           await db.insert('kos', {'id': kos.id, 'nama': kos.nama, 'alamat': kos.alamat, 'jumlah_kamar': kos.jumlahKamar, 'aktif': kos.aktif ? 1 : 0, 'status': kos.statusTampilan});
         }
+        await _createAccountsTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -39,9 +45,129 @@ class PenghuniDatabase {
           }
         }
         if (oldVersion < 3) await db.execute("ALTER TABLE kos ADD COLUMN status TEXT NOT NULL DEFAULT 'Aktif'");
+        if (oldVersion < 4) await _createAccountsTable(db);
       },
     );
     return _database!;
+  }
+
+  Future<void> _createAccountsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE accounts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama TEXT NOT NULL,
+        email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        phone TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        password_salt TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('pemilik', 'pencari')),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+  }
+
+  String _newPasswordSalt() => base64Url.encode(
+        List<int>.generate(16, (_) => Random.secure().nextInt(256)),
+      );
+
+  String _hashPassword(String password, String salt) =>
+      sha256.convert(utf8.encode('$salt:$password')).toString();
+
+  Future<bool> daftarAkun({
+    required String nama,
+    required String email,
+    required String phone,
+    required String password,
+    required String role,
+  }) async {
+    final db = await database;
+    final emailNormalized = email.trim().toLowerCase();
+    final phoneNormalized = phone.trim();
+    final existing = await db.query(
+      'accounts',
+      columns: ['id'],
+      where: 'email = ? COLLATE NOCASE OR phone = ?',
+      whereArgs: [emailNormalized, phoneNormalized],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) return false;
+
+    final salt = _newPasswordSalt();
+    await db.insert('accounts', {
+      'nama': nama.trim(),
+      'email': emailNormalized,
+      'phone': phoneNormalized,
+      'password_hash': _hashPassword(password, salt),
+      'password_salt': salt,
+      'role': role,
+    });
+    return true;
+  }
+
+  Future<Map<String, Object?>?> masukAkun({
+    required String identifier,
+    required String password,
+  }) async {
+    final normalizedIdentifier = identifier.trim().toLowerCase();
+    final rows = await (await database).query(
+      'accounts',
+      where: 'email = ? COLLATE NOCASE OR phone = ?',
+      whereArgs: [normalizedIdentifier, identifier.trim()],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final account = Map<String, Object?>.from(rows.first);
+    final salt = account['password_salt'] as String;
+    if (account['password_hash'] != _hashPassword(password, salt)) return null;
+    account.remove('password_hash');
+    account.remove('password_salt');
+    return account;
+  }
+
+  Future<bool> upgradeAkunMenjadiPemilik(int id) async {
+    final updated = await (await database).update(
+      'accounts',
+      {'role': 'pemilik'},
+      where: 'id = ? AND role = ?',
+      whereArgs: [id, 'pencari'],
+    );
+    if (updated == 0) return false;
+    if (currentAccount != null) currentAccount!['role'] = 'pemilik';
+    return true;
+  }
+
+  Future<bool> gantiPassword({
+    required int accountId,
+    required String passwordLama,
+    required String passwordBaru,
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      'accounts',
+      columns: ['password_hash', 'password_salt'],
+      where: 'id = ?',
+      whereArgs: [accountId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return false;
+
+    final current = rows.first;
+    final currentSalt = current['password_salt'] as String;
+    if (current['password_hash'] != _hashPassword(passwordLama, currentSalt)) {
+      return false;
+    }
+
+    final newSalt = _newPasswordSalt();
+    await db.update(
+      'accounts',
+      {
+        'password_hash': _hashPassword(passwordBaru, newSalt),
+        'password_salt': newSalt,
+      },
+      where: 'id = ?',
+      whereArgs: [accountId],
+    );
+    return true;
   }
 
   Future<List<DataPenghuni>> getPenghuni({String? idKos}) async {

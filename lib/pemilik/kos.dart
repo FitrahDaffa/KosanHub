@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 import 'package:flutter_application_1/pemilik/penghuni.dart';
 import 'package:flutter_application_1/pemilik/widgets/kos_card.dart';
@@ -24,7 +24,7 @@ class _KosState extends State<Kos> {
   @override
   void initState() { super.initState(); _loadKos(); }
   Future<void> _loadKos() async {
-    try { final kos = await PenghuniDatabase.instance.getKos(); if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); } }
+    try { final kos = await DatabaseHelper.instance.getKos(); if (kos.isNotEmpty) { daftarKos..clear()..addAll(kos); } }
     finally { if (mounted) setState(() => _loadingKos = false); }
   }
 
@@ -136,7 +136,7 @@ class _KosState extends State<Kos> {
       builder: (_) => const _AddKosDialog(),
     ).then((kos) async {
       if (kos != null && mounted) {
-        await PenghuniDatabase.instance.tambahKos(kos);
+        await DatabaseHelper.instance.tambahKos(kos);
         setState(() => tambahKos(kos));
       }
     });
@@ -148,36 +148,10 @@ class _KosState extends State<Kos> {
       builder: (_) => _EditKosDialog(kos: kos),
     );
     if (updated == null || !mounted) return;
-    await PenghuniDatabase.instance.updateKos(updated);
+    await DatabaseHelper.instance.updateKos(updated);
     final index = daftarKos.indexWhere((item) => item.id == updated.id);
     if (index != -1) daftarKos[index] = updated;
     setState(() {});
-  }
-
-  InputDecoration _kosInputDecoration(
-    String label,
-    IconData icon, {
-    String? hint,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      prefixIcon: Icon(icon, size: 19, color: const Color(0xFF748AB4)),
-      filled: true,
-      fillColor: Colors.white,
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-      labelStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
-      hintStyle: const TextStyle(color: Color(0xFFA0A9B8), fontSize: 11),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2878E5), width: 1.4),
-      ),
-    );
   }
 
   Widget _buildSearchField() {
@@ -257,7 +231,9 @@ class _EditKosDialogState extends State<_EditKosDialog> {
         children: [
           TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.flutter_application_1'),
           if (_selectedPosition != null) MarkerLayer(markers: [Marker(point: _selectedPosition!, width: 40, height: 40, child: const Icon(Icons.location_pin, color: Colors.pink, size: 40))]),
-          const RichAttributionWidget(attributions: [TextSourceAttribution('© OpenStreetMap contributors')]),
+          ExpandableAttributionLayer(
+            expandedBuilder: (_) => const Text('© OpenStreetMap contributors'),
+          ),
         ],
       ))),
       const Align(alignment: Alignment.centerLeft, child: Text('Ketuk peta untuk memperbarui alamat', style: TextStyle(fontSize: 12, color: Colors.black54))),
@@ -371,10 +347,9 @@ class _AddKosDialogState extends State<_AddKosDialog> {
                             child: const Icon(Icons.location_pin, color: Colors.pink, size: 40),
                           ),
                         ]),
-                      const RichAttributionWidget(
-                        attributions: [
-                          TextSourceAttribution('© OpenStreetMap contributors'),
-                        ],
+                      ExpandableAttributionLayer(
+                        expandedBuilder: (_) =>
+                            const Text('© OpenStreetMap contributors'),
                       ),
                     ],
                   ),

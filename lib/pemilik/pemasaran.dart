@@ -107,7 +107,7 @@ void _showTambahPromosiDialog(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
-              value: idKosDipilih,
+              initialValue: idKosDipilih,
               decoration: const InputDecoration(labelText: 'Pilih kos'),
               items: daftarKos
                   .map(
@@ -128,7 +128,7 @@ void _showTambahPromosiDialog(BuildContext context) {
               decoration: InputDecoration(labelText: 'Durasi promosi (hari)'),
             ),
             DropdownButtonFormField<int>(
-              value: anggaranDipilih,
+              initialValue: anggaranDipilih,
               decoration: const InputDecoration(labelText: 'Anggaran'),
               items: const [
                 DropdownMenuItem(value: 50000, child: Text('Rp50.000')),

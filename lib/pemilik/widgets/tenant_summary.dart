@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 
 class TenantSummary extends StatelessWidget {
   final int? jumlahKosOverride;
@@ -10,7 +10,7 @@ class TenantSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<DataPenghuni>>(
-      future: PenghuniDatabase.instance.getPenghuni(),
+      future: DatabaseHelper.instance.getPenghuni(),
       builder: (context, snapshot) {
         final tenants = snapshot.data ?? const <DataPenghuni>[];
         return Card(

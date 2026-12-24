@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/daftar.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/dashboard.dart';
 import 'package:flutter_application_1/pencariKosan/dashboard.dart';
 
@@ -13,29 +14,64 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  bool _loggingIn = false;
 
-  void login() {
+  Future<void> login() async {
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Email dan password harus diisi')),
       );
-    } else if (email == 'dafa' && password == 'dafa') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const Dashboard()),
-      );
-    } else if (email == 'rama' && password == 'rama') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const DashboardPencariKosan()),
-      );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email atau password salah')),
-      );
+      setState(() => _loggingIn = true);
+      Map<String, Object?>? account;
+      try {
+        account = await DatabaseHelper.instance.masukAkun(
+          identifier: email,
+          password: password,
+        );
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Database akun tidak dapat dibuka.')),
+          );
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => _loggingIn = false);
+      }
+      if (!mounted) return;
+
+      final role = account?['role'] as String?;
+      if (role == 'pemilik' || (email == 'dafa' && password == 'dafa')) {
+        DatabaseHelper.instance.currentAccount = account ?? {
+          'nama': 'Budi Santoso',
+          'email': 'dafa',
+          'phone': '',
+          'role': 'pemilik',
+        };
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const Dashboard()),
+        );
+      } else if (role == 'pencari' || (email == 'rama' && password == 'rama')) {
+        DatabaseHelper.instance.currentAccount = account ?? {
+          'nama': 'Rama',
+          'email': 'rama',
+          'phone': '',
+          'role': 'pencari',
+        };
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const DashboardPencariKosan()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Email atau password salah')),
+        );
+      }
     }
   }
 
@@ -104,7 +140,7 @@ class _LoginState extends State<Login> {
                 width: double.infinity,
                 height: 65,
                 child: ElevatedButton(
-                  onPressed: login,
+                  onPressed: _loggingIn ? null : login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF286AC4),
                     foregroundColor: Colors.white,
@@ -112,16 +148,32 @@ class _LoginState extends State<Login> {
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-                  child: const Text('Login', style: TextStyle(fontSize: 22)),
+                  child: _loggingIn
+                      ? const SizedBox(
+                          width: 23,
+                          height: 23,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Login', style: TextStyle(fontSize: 22)),
                 ),
               ),
               const SizedBox(height: 20),
               TextButton(
-                onPressed: () {
-                  Navigator.push(
+                onPressed: () async {
+                  final created = await Navigator.push<bool>(
                     context,
-                    MaterialPageRoute(builder: (context) => const daftar()),
+                    MaterialPageRoute(builder: (context) => const Daftar()),
                   );
+                  if (created == true && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Akun tersimpan. Silakan masuk.'),
+                      ),
+                    );
+                  }
                 },
                 child: const Text(
                   'Belum punya akun?  Daftar',

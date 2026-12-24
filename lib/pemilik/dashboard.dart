@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Dashboard extends StatelessWidget {
@@ -23,11 +23,23 @@ class Dashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kamar = jumlahKamar();
-    final terisi = jumlahKamarTerisi();
-    final persentaseTerisi = kamar == 0 ? 0 : (terisi * 100 / kamar).round();
-
-    return PemilikScaffold(
+    return FutureBuilder<List<DataKos>>(
+      future: DatabaseHelper.instance.getKos(),
+      builder: (context, kosSnapshot) {
+        final kos = kosSnapshot.data ?? daftarKos;
+        final kamar = kos.fold<int>(0, (total, item) => total + item.jumlahKamar);
+        return FutureBuilder<List<DataPenghuni>>(
+          future: DatabaseHelper.instance.getPenghuni(),
+          builder: (context, snapshot) {
+            final terisi = snapshot.data
+                ?.where((item) => item.status == 'Aktif')
+                .map((item) => '${item.idKos}:${item.kamar.trim().toLowerCase()}')
+                .toSet()
+                .length ??
+            0;
+            final persentaseTerisi =
+                kamar == 0 ? 0 : (terisi * 100 / kamar).round();
+            return PemilikScaffold(
       selectedIndex: 0,
       backgroundColor: _canvas,
       appBar: AppBar(
@@ -138,9 +150,9 @@ class Dashboard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _CategoryShortcut(
-                        title: 'Data Kos',
-                        icon: Icons.location_on_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/kos'),
+                        title: 'Akun',
+                        icon: Icons.person_rounded,
+                        onTap: () => _openRoute(context, '/pemilik/akun'),
                       ),
                     ),
                     Expanded(
@@ -249,7 +261,7 @@ class Dashboard extends StatelessWidget {
                     Expanded(
                       child: _CompactStat(
                         title: 'Total kos',
-                        value: '${jumlahKos()}',
+                        value: '${kos.length}',
                         icon: Icons.apartment_rounded,
                         color: const Color(0xFF3979E8),
                       ),
@@ -277,7 +289,7 @@ class Dashboard extends StatelessWidget {
                     Expanded(
                       child: _CompactStat(
                         title: 'Kosong',
-                        value: '${jumlahKamarKosong()}',
+                        value: '${(kamar - terisi).clamp(0, kamar)}',
                         detail: '${100 - persentaseTerisi}%',
                         icon: Icons.bed_outlined,
                         color: const Color(0xFF8A5BE8),
@@ -350,6 +362,10 @@ class Dashboard extends StatelessWidget {
           ),
         ],
       ),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -367,64 +383,31 @@ class _CategoryShortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'Halo, Pemilik!',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        const Text('Berikut ringkasan kos Anda hari ini.'),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(child: FutureBuilder<List<DataKos>>(future: PenghuniDatabase.instance.getKos(), builder: (context, snapshot) => SummaryCard(title: 'Total Kos', value: '${snapshot.data?.length ?? jumlahKos()}'))),
-            const SizedBox(width: 10),
-            Expanded(child: SummaryCard(title: 'Total Kamar', value: '${jumlahKamar()}')),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(child: FutureBuilder<List<DataPenghuni>>(
-              future: PenghuniDatabase.instance.getPenghuni(),
-              builder: (context, snapshot) {
-                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
-                return SummaryCard(title: 'Kamar Terisi', value: '$occupied');
-              },
-            )),
-            const SizedBox(width: 10),
-            Expanded(child: FutureBuilder<List<DataPenghuni>>(
-              future: PenghuniDatabase.instance.getPenghuni(),
-              builder: (context, snapshot) {
-                final occupied = snapshot.data?.where((e) => e.status == 'Aktif').map((e) => '${e.idKos}:${e.kamar.trim().toLowerCase()}').toSet().length ?? 0;
-                return SummaryCard(title: 'Kamar Kosong', value: '${(jumlahKamar() - occupied).clamp(0, jumlahKamar())}');
-              },
-            )),
-          ],
-        ),
-        const SizedBox(height: 16),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.account_balance_wallet, color: Colors.blue),
-            title: Text('Pendapatan Bulan Ini'),
-            subtitle: Text(
-              'Rp 7.500.000',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            child: Icon(icon, color: Dashboard._blue, size: 20),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: Column(
+            children: [
+              Icon(icon, color: Dashboard._blue, size: 20),
+              const SizedBox(height: 5),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Dashboard._muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 5),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Dashboard._muted,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

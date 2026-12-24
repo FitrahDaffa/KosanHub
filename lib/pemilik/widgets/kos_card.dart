@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
-import 'package:flutter_application_1/pemilik/data/penghuni_database.dart';
+import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 
 class KosCard extends StatelessWidget {
   final DataKos kos;
@@ -68,7 +68,7 @@ class KosCard extends StatelessWidget {
                 Row(
                   children: [
                     FutureBuilder<List<DataPenghuni>>(
-                      future: PenghuniDatabase.instance.getPenghuni(idKos: kos.id),
+                      future: DatabaseHelper.instance.getPenghuni(idKos: kos.id),
                       builder: (context, snapshot) => _TenantAvatarStack(count: snapshot.data?.length ?? 0),
                     ),
                     const Spacer(),
@@ -165,7 +165,7 @@ class _KosInformation extends StatelessWidget {
               text: '${kos.jumlahKamar} Kamar',
             ),
             FutureBuilder<List<DataPenghuni>>(
-              future: PenghuniDatabase.instance.getPenghuni(idKos: kos.id),
+              future: DatabaseHelper.instance.getPenghuni(idKos: kos.id),
               builder: (context, snapshot) => _InfoMetric(
                 icon: Icons.groups_rounded,
                 text: '${snapshot.data?.length ?? 0} Penghuni',
