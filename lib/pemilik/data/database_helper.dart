@@ -136,6 +136,40 @@ class DatabaseHelper {
     return true;
   }
 
+  Future<bool> gantiPassword({
+    required int accountId,
+    required String passwordLama,
+    required String passwordBaru,
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      'accounts',
+      columns: ['password_hash', 'password_salt'],
+      where: 'id = ?',
+      whereArgs: [accountId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return false;
+
+    final current = rows.first;
+    final currentSalt = current['password_salt'] as String;
+    if (current['password_hash'] != _hashPassword(passwordLama, currentSalt)) {
+      return false;
+    }
+
+    final newSalt = _newPasswordSalt();
+    await db.update(
+      'accounts',
+      {
+        'password_hash': _hashPassword(passwordBaru, newSalt),
+        'password_salt': newSalt,
+      },
+      where: 'id = ?',
+      whereArgs: [accountId],
+    );
+    return true;
+  }
+
   Future<List<DataPenghuni>> getPenghuni({String? idKos}) async {
     final db = await database;
     // Ignore stale penghuni rows that point to a kos removed from the kos table.

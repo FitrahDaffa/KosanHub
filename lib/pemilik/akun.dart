@@ -3,6 +3,7 @@ import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/data/database_helper.dart';
 import 'package:flutter_application_1/pemilik/informasi_akun.dart';
+import 'package:flutter_application_1/pemilik/keamanan.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Akun extends StatelessWidget {
@@ -23,6 +24,13 @@ class Akun extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const InformasiAkun()),
+    );
+  }
+
+  void _openSecurity(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const Keamanan()),
     );
   }
 
@@ -228,8 +236,7 @@ class Akun extends StatelessWidget {
                 title: 'Keamanan',
                 subtitle: 'Kata sandi dan keamanan akun',
                 color: const Color(0xFF8A5BE8),
-                onTap: () =>
-                    _showNotice(context, 'Pengaturan keamanan belum tersedia.'),
+                onTap: () => _openSecurity(context),
               ),
               _AccountMenuItem(
                 icon: Icons.notifications_none_rounded,
