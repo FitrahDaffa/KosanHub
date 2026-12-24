@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/data/database_helper.dart';
+import 'package:flutter_application_1/pemilik/notifikasi.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Dashboard extends StatelessWidget {
@@ -56,7 +57,12 @@ class Dashboard extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Notifikasi',
-            onPressed: () => _showUnavailable(context, 'Notifikasi'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const NotifikasiPemilik(selectedIndex: 0),
+              ),
+            ),
             icon: const Icon(Icons.notifications_none_rounded, size: 21),
           ),
           const SizedBox(width: 4),
@@ -164,9 +170,9 @@ class Dashboard extends StatelessWidget {
                     ),
                     Expanded(
                       child: _CategoryShortcut(
-                        title: 'Promosi',
-                        icon: Icons.campaign_rounded,
-                        onTap: () => _openRoute(context, '/pemilik/pemasaran'),
+                        title: 'Chat Grup',
+                        icon: Icons.groups_rounded,
+                        onTap: () => _openRoute(context, '/pemilik/chat'),
                       ),
                     ),
                     Expanded(

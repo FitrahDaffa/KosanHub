@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/login.dart';
 import 'package:flutter_application_1/pemilik/data/kosan_data.dart';
 import 'package:flutter_application_1/pemilik/data/database_helper.dart';
+import 'package:flutter_application_1/pemilik/bantuan_panduan.dart';
 import 'package:flutter_application_1/pemilik/informasi_akun.dart';
 import 'package:flutter_application_1/pemilik/keamanan.dart';
+import 'package:flutter_application_1/pemilik/kebijakan_privasi.dart';
+import 'package:flutter_application_1/pemilik/notifikasi.dart';
 import 'package:flutter_application_1/pemilik/pemilik_navigation_bar.dart';
 
 class Akun extends StatelessWidget {
@@ -13,12 +16,6 @@ class Akun extends StatelessWidget {
   static const _ink = Color(0xFF17243A);
   static const _muted = Color(0xFF788397);
   static const _canvas = Color(0xFFF5F6FA);
-
-  void _showNotice(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
 
   void _openAccountInfo(BuildContext context) {
     Navigator.push(
@@ -31,6 +28,27 @@ class Akun extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const Keamanan()),
+    );
+  }
+
+  void _openNotifications(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NotifikasiPemilik()),
+    );
+  }
+
+  void _openHelp(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const BantuanPanduan()),
+    );
+  }
+
+  void _openPrivacy(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const KebijakanPrivasi()),
     );
   }
 
@@ -244,10 +262,7 @@ class Akun extends StatelessWidget {
                 subtitle: 'Atur pemberitahuan aplikasi',
                 color: const Color(0xFFF09B38),
                 showDivider: false,
-                onTap: () => _showNotice(
-                  context,
-                  'Pengaturan notifikasi belum tersedia.',
-                ),
+                onTap: () => _openNotifications(context),
               ),
             ],
           ),
@@ -261,8 +276,7 @@ class Akun extends StatelessWidget {
                 title: 'Bantuan & panduan',
                 subtitle: 'Pelajari cara menggunakan KosanHub',
                 color: const Color(0xFF18A77A),
-                onTap: () =>
-                    _showNotice(context, 'Panduan belum tersedia.'),
+                onTap: () => _openHelp(context),
               ),
               _AccountMenuItem(
                 icon: Icons.privacy_tip_outlined,
@@ -270,10 +284,7 @@ class Akun extends StatelessWidget {
                 subtitle: 'Informasi kebijakan penggunaan',
                 color: const Color(0xFF65758B),
                 showDivider: false,
-                onTap: () => _showNotice(
-                  context,
-                  'Informasi kebijakan belum tersedia.',
-                ),
+                onTap: () => _openPrivacy(context),
               ),
             ],
           ),

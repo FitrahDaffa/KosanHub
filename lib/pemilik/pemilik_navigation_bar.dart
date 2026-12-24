@@ -33,7 +33,7 @@ class PemilikNavigationBar extends StatelessWidget {
   static const _routes = [
     '/pemilik/dashboard',
     '/pemilik/kos',
-    '/pemilik/pemasaran',
+    '/pemilik/chat',
     '/pemilik/penghuni',
     '/pemilik/akun',
   ];
@@ -49,7 +49,7 @@ class PemilikNavigationBar extends StatelessWidget {
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
         NavigationDestination(icon: Icon(Icons.apartment), label: 'Kos'),
-        NavigationDestination(icon: Icon(Icons.campaign), label: 'Promosi'),
+        NavigationDestination(icon: Icon(Icons.forum), label: 'Chat Grup'),
         NavigationDestination(icon: Icon(Icons.people), label: 'Penghuni'),
         NavigationDestination(icon: Icon(Icons.person), label: 'Akun'),
       ],
